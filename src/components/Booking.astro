@@ -11,14 +11,8 @@ const config = {
   phone: primaryPhone,
   branches: branches.map((b) => ({ id: b.id, name: b.name, days: b.days, hours: b.hours })),
   dayNames,
-  // Google Form "تسجيل حجز عيادات الهميمي" (its sheet sends the Telegram alerts).
-  form: {
-    url: 'https://docs.google.com/forms/d/e/1FAIpQLScVRubYxzI_FG8IZqDuKKzfy-2jnpfFjVKcLSXYnW4bTJ5aWw/formResponse',
-    name: 'entry.1380146582',
-    phone: 'entry.2063940146',
-    note: 'entry.153641094',
-    branch: 'entry.1809097112',
-  },
+  // Apps Script web app on the clinics' bookings sheet: writes to the "حجوزات الموقع" tab and sends the Telegram alert.
+  sheetUrl: 'https://script.google.com/macros/s/AKfycbzg5jlBWkjqCYPkqF5BthserzQBWNp4f0JnGSFG1jxB48YmP3lFKWH4z0dsbdEj2fLF/exec',
 };
 ---
 <form class:list={['booking', { dark }]} data-booking novalidate>
@@ -95,23 +89,26 @@ const config = {
       const branchId = Number((form.elements.namedItem('branch') as RadioNodeList).value);
       const type = 'examination';
       submit.disabled = true; submit.textContent = 'جارٍ إرسال الحجز…';
-      // Copy of every booking to the clinics' Google Form → its sheet → the Telegram alert (works even if the API is down).
+      // 1) the clinics system, 2) the bookings sheet + Telegram (gets the system's result, and still works if the system is down).
       const [y, m, d] = selectedDate.split('-');
       const dayName = cfg.dayNames[new Date(`${selectedDate}T12:00:00`).getDay()];
-      const sheet = new URLSearchParams({
-        [cfg.form.name]: name,
-        [cfg.form.phone]: phone,
-        [cfg.form.note]: `كشف د.رضا — ${dayName} ${d}/${m}/${y} — من الموقع`,
-        [cfg.form.branch]: branchId === 126 ? 'التجمع الخامس' : 'عباس العقاد',
-      });
-      const toSheet = fetch(cfg.form.url, { method: 'POST', mode: 'no-cors', body: sheet }).then(() => true).catch(() => false);
-      const toApi = fetch(cfg.api, {
+      const apiOk = await fetch(cfg.api, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({ branch_id: branchId, department_id: cfg.departmentId, doctor_id: cfg.doctorId, booking_date: selectedDate, reservation_type: type, name, phone }),
       }).then(async (res) => { const data = await res.json().catch(() => ({})); return res.ok && data.status !== false; }).catch(() => false);
+      const sheetOk = await fetch(cfg.sheetUrl, {
+        method: 'POST',
+        mode: 'no-cors',
+        body: new URLSearchParams({
+          name,
+          phone,
+          branch: branchId === 126 ? 'التجمع الخامس' : 'مدينة نصر (عباس العقاد)',
+          day: `${dayName} ${d}/${m}/${y}`,
+          api: apiOk ? 'اتسجل في السيستم' : 'ما اتسجلش في السيستم',
+        }),
+      }).then(() => true).catch(() => false);
       try {
-        const [sheetOk, apiOk] = await Promise.all([toSheet, toApi]);
         if (!sheetOk && !apiOk) throw new Error('error');
         form.reset(); renderDays();
         msg.className = 'msg ok';
