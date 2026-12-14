@@ -1,0 +1,17 @@
+---
+import { u } from '../lib/url';
+interface Props { title: string; lead?: string; crumbs?: { href?: string; label: string }[]; eyebrow?: string; }
+const { title, lead, crumbs = [], eyebrow } = Astro.props;
+---
+<section class="page-hero">
+  <div class="container inner">
+    <nav class="crumbs" aria-label="مسار الصفحة">
+      <a href={u('/')}>الرئيسية</a>
+      {crumbs.map((c) => (<><span aria-hidden="true">‹</span>{c.href ? <a href={u(c.href)}>{c.label}</a> : <span aria-current="page">{c.label}</span>}</>))}
+    </nav>
+    {eyebrow && <span class="eyebrow">{eyebrow}</span>}
+    <h1 class="h-display">{title}</h1>
+    {lead && <p class="lead">{lead}</p>}
+    <slot />
+  </div>
+</section>

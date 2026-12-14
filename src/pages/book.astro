@@ -1,0 +1,40 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Booking from '../components/Booking.astro';
+import Icon from '../components/Icon.astro';
+import { doctor, primaryPhone } from '../data/site';
+---
+<Base title={`احجز موعدك | ${doctor.fullName}`} description="احجز كشفك مع أ.د. رضا الهميمي أونلاين في فرع مدينة نصر أو التجمع الخامس. يصل الحجز إلى العيادة مباشرة.">
+  <PageHero title="احجز موعدك" eyebrow="الحجز أونلاين" lead="اختر الفرع واليوم. يصل حجزك إلى العيادة مباشرة، ويتواصل معك فريق الاستقبال لتأكيده." crumbs={[{ label: 'الحجز' }]} />
+  <section class="section">
+    <div class="container bk">
+      <Booking />
+      <aside class="after">
+        <h2 class="h-card">ماذا يحدث بعد الحجز؟</h2>
+        <ol>
+          <li><Icon name="calendar" /> <span>يصل حجزك إلى نظام العيادة فورًا.</span></li>
+          <li><Icon name="phone" /> <span>يتصل بك فريق الاستقبال لتأكيد الموعد.</span></li>
+          <li><Icon name="pin" /> <span>تحضر في موعدك بالفرع الذي اخترته.</span></li>
+        </ol>
+        <h2 class="h-card">أحضر معك</h2>
+        <ul class="checklist">
+          <li>أي أشعة أو رنين سابق على المكان المصاب.</li>
+          <li>التحاليل والتقارير الطبية السابقة.</li>
+          <li>قائمة الأدوية التي تتناولها.</li>
+          <li>للأطفال: شهادة الميلاد أو أي تقارير منذ الولادة إن وُجدت.</li>
+        </ul>
+        <p class="call">تفضل الحجز بالتليفون؟<br /><a href={`tel:${primaryPhone}`} dir="ltr">{primaryPhone}</a></p>
+      </aside>
+    </div>
+  </section>
+</Base>
+<style>
+  .bk { display: grid; grid-template-columns: 1.3fr .7fr; gap: clamp(28px, 4vw, 56px); align-items: start; }
+  .after { display: grid; gap: 16px; background: var(--ivory); border-radius: var(--radius-lg); padding: 30px; position: sticky; top: 104px; }
+  .after ol { list-style: none; padding: 0; margin: 0 0 12px; display: grid; gap: 14px; }
+  .after li { display: flex; gap: 12px; align-items: flex-start; color: var(--muted); }
+  .after li :global(svg) { color: var(--wood-dark); flex: none; }
+  .call { color: var(--muted); font-size: 15px; }
+  @media (max-width: 960px) { .bk { grid-template-columns: 1fr; } .after { position: static; } }
+</style>

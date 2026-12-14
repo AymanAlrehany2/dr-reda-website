@@ -1,0 +1,48 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import { getCollection, render } from 'astro:content';
+import { doctor } from '../../data/site';
+import { getSpecialty } from '../../data/specialties';
+import { u } from '../../lib/url';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('blog', ({ data }) => !data.draft);
+  return posts.map((p) => ({ params: { slug: p.id }, props: { p } }));
+}
+const { p } = Astro.props;
+const { Content } = await render(p);
+const spec = p.data.specialty ? getSpecialty(p.data.specialty) : undefined;
+const fmt = new Intl.DateTimeFormat('ar-EG', { day: 'numeric', month: 'long', year: 'numeric' });
+const schema = {
+  '@context': 'https://schema.org', '@type': 'MedicalWebPage', headline: p.data.title, description: p.data.description,
+  datePublished: p.data.date.toISOString(), lastReviewed: (p.data.reviewed ?? p.data.date).toISOString(),
+  reviewedBy: { '@type': 'Physician', name: doctor.fullName }, author: { '@type': 'Physician', name: doctor.fullName },
+};
+---
+<Base title={`${p.data.title} | ${doctor.fullName}`} description={p.data.description} schema={schema}>
+  <PageHero title={p.data.title} eyebrow={p.data.category} crumbs={[{ href: '/blog/', label: 'المقالات' }, { label: p.data.category }]}>
+    <p class="meta">راجع هذا المقال {doctor.fullName} · {fmt.format(p.data.reviewed ?? p.data.date)}</p>
+  </PageHero>
+  <section class="section">
+    <div class="container art">
+      <article class="prose"><Content /></article>
+      <aside class="box">
+        <strong>تحتاج تقييمًا لحالتك؟</strong>
+        <p>احجز كشفك مع {doctor.fullName} في مدينة نصر أو التجمع الخامس.</p>
+        <a href={u('/book/')} class="btn btn--primary">احجز موعدك</a>
+        {spec && <a href={u(`/specialties/${spec.slug}/`)} class="link">اقرأ عن {spec.name} ←</a>}
+      </aside>
+    </div>
+    <div class="container"><p class="disclaimer">هذا المقال للتوعية ولا يغني عن الكشف الطبي. استشر طبيبك قبل اتخاذ أي قرار علاجي.</p></div>
+  </section>
+</Base>
+<style>
+  .meta { color: var(--muted); font-size: 15px; }
+  .art { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: clamp(28px, 5vw, 72px); align-items: start; }
+  .box { position: sticky; top: 104px; display: grid; gap: 12px; background: var(--ivory); border-radius: var(--radius-lg); padding: 28px; }
+  .box strong { font: 700 20px var(--f-head); }
+  .box p { color: var(--muted); font-size: 15.5px; }
+  .link { font-weight: 600; text-decoration: none; font-size: 15px; }
+  @media (max-width: 960px) { .art { grid-template-columns: 1fr; } .box { position: static; } }
+</style>

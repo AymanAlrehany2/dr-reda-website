@@ -1,0 +1,90 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import { doctor } from '../data/site';
+import { specialties, groups } from '../data/specialties';
+import { u } from '../lib/url';
+---
+<Base title={`عن ${doctor.fullName} | استشاري جراحة العظام`} description={`تعرف على ${doctor.fullName}: ${doctor.role}، زمالة كلية الجراحين الملكية بإدنبرة وكلية الجراحين الأيرلندية، ومسيرته في القوات المسلحة.`} image="/images/dr-reda-arms-1200.webp">
+  <section class="about-hero">
+    <div class="container ah-grid">
+      <div class="ah-copy">
+        <nav class="crumbs" aria-label="مسار الصفحة"><a href={u('/')}>الرئيسية</a><span aria-hidden="true">‹</span><span aria-current="page">عن الدكتور</span></nav>
+        <span class="eyebrow">عن الدكتور</span>
+        <h1 class="h-display">{doctor.fullName}</h1>
+        <p class="lead">{doctor.role}، واستشاري جراحة المناظير والطب الرياضي.</p>
+        <p>يجمع أ.د. رضا الهميمي بين سنوات من العمل في مستشفيات القوات المسلحة وإدارة مؤسساتها الطبية، والممارسة الخاصة في عيادتيه بمدينة نصر والتجمع الخامس. يهتم بشكل خاص بعظام الأطفال والتشوهات الخلقية، حيث يصنع التشخيص المبكر والقرار في التوقيت الصحيح فرقًا يمتد لسنوات من عمر الطفل.</p>
+        <div><a href={u('/book/')} class="btn btn--primary"><Icon name="calendar" size={18} /> احجز موعدك</a></div>
+      </div>
+      <div class="ah-media"><img src={u('/images/dr-reda-arms-1200.webp')} alt={doctor.fullName} width="849" height="1224" /></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container two">
+      <div>
+        <span class="eyebrow">المؤهلات العلمية</span>
+        <h2 class="h-section">التعليم والزمالات</h2>
+        <ul class="timeline">
+          <li><strong>ماجستير جراحة العظام</strong><span>جامعة عين شمس</span></li>
+          <li><strong>زمالة كلية الجراحين الملكية</strong><span>إدنبرة، المملكة المتحدة</span></li>
+          <li><strong>زمالة كلية الجراحين الأيرلندية</strong><span>أيرلندا</span></li>
+        </ul>
+      </div>
+      <div>
+        <span class="eyebrow">المسيرة المهنية</span>
+        <h2 class="h-section">المناصب</h2>
+        <ul class="timeline">
+          {doctor.positions.map((p) => <li><strong>{p}</strong></li>)}
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--ivory">
+    <div class="container two center">
+      <img src={u('/images/dr-reda-casual-1200.webp')} alt={`${doctor.fullName} في عيادته`} width="807" height="1224" loading="lazy" class="rounded" />
+      <div class="prose">
+        <span class="eyebrow">فلسفته في العلاج</span>
+        <h2 class="h-section" style="margin:12px 0 20px">التشخيص أولًا، والجراحة عند الحاجة فقط</h2>
+        <p>يبدأ كل علاج بتشخيص دقيق؛ لأن التشخيص المبني على التخمين قد يضيع وقتًا طويلًا في علاج لا علاقة له بالمشكلة الأساسية.</p>
+        <p>ليست كل حالة تحتاج جراحة. كثير من المشاكل تبدأ بالمتابعة أو العلاج الطبيعي أو الحقن، والجراحة تكون في توقيتها الصحيح حين تصبح هي الحل الأفضل.</p>
+        <p>ويحرص على أن يفهم المريض وأهله الخطة كاملة قبل أي خطوة، وأن يرفض عبارة "لا يوجد حل" ما دامت هناك خطوة تحسن حياة المريض.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-head"><div><span class="eyebrow">التخصصات</span><h2 class="h-section">مجالات العمل</h2></div></div>
+      <div class="grid grid--4">
+        {(Object.keys(groups) as (keyof typeof groups)[]).map((g) => (
+          <a class="card" href={u(`/specialties/#${g}`)}>
+            <span class="icon-badge"><Icon name={groups[g].icon} /></span>
+            <h3 class="h-card">{groups[g].name}</h3>
+            <p>{specialties.filter((s) => s.group === g).map((s) => s.name).join('، ')}</p>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .about-hero { background: var(--ivory); padding-block: clamp(40px, 6vw, 80px); border-bottom: 1px solid var(--line); }
+  .ah-grid { display: grid; grid-template-columns: 1.15fr .85fr; gap: clamp(32px, 5vw, 72px); align-items: center; }
+  .ah-copy { display: flex; flex-direction: column; gap: 18px; }
+  .ah-copy > p:not(.lead) { color: var(--muted); max-width: 62ch; }
+  .ah-media img { border-radius: 240px 240px 24px 24px; box-shadow: var(--shadow); aspect-ratio: 4 / 5; object-fit: cover; object-position: center 12%; width: 100%; }
+  @media (max-width: 900px) { .ah-grid { grid-template-columns: 1fr; } .ah-media { order: -1; max-width: 380px; } }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(32px, 5vw, 72px); }
+  .two.center { align-items: center; grid-template-columns: .8fr 1.2fr; }
+  .two > div { display: flex; flex-direction: column; gap: 12px; }
+  @media (max-width: 900px) { .two, .two.center { grid-template-columns: 1fr; } }
+  .rounded { border-radius: var(--radius-lg); box-shadow: var(--shadow); aspect-ratio: 4 / 5; object-fit: cover; object-position: center 15%; max-width: 460px; width: 100%; }
+  .timeline { list-style: none; padding: 0; margin: 16px 0 0; display: grid; gap: 0; border-inline-start: 2px solid var(--line); }
+  .timeline li { position: relative; padding: 0 24px 26px; display: grid; gap: 2px; }
+  .timeline li::before { content: ''; position: absolute; inset-inline-start: -7px; top: 9px; width: 12px; height: 12px; border-radius: 50%; background: var(--wood); box-shadow: 0 0 0 4px var(--paper); }
+  .timeline strong { font: 600 18px/1.6 var(--f-head); }
+  .timeline span { color: var(--muted); font-size: 15px; }
+</style>

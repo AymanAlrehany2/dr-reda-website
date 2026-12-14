@@ -1,0 +1,379 @@
+---
+import Base from '../layouts/Base.astro';
+import Icon from '../components/Icon.astro';
+import Booking from '../components/Booking.astro';
+import CaseCard from '../components/CaseCard.astro';
+import VideoCard from '../components/VideoCard.astro';
+import videos from '../data/videos.json';
+import { doctor, branches, dayNames, primaryPhone } from '../data/site';
+import { specialties } from '../data/specialties';
+import { cases } from '../data/cases';
+import { getCollection } from 'astro:content';
+import { u } from '../lib/url';
+
+const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort((a, b) => +b.data.date - +a.data.date).slice(0, 3);
+const featured = ['cerebral-palsy', 'pediatric-orthopedics', 'bow-legs', 'knee-replacement', 'acl', 'nonunion'].map((s) => specialties.find((x) => x.slug === s)!);
+const homeVideos = videos.filter((v) => v.home).sort((a, b) => (a.home ?? 0) - (b.home ?? 0));
+const featuredCases = ['femur-neck-12', 'knee-infection', 'walked-next-day', 'achilles'].map((id) => cases.find((c) => c.id === id)!);
+const faqs = [
+  { q: 'هل أحتاج إلى حجز مسبق؟', a: 'يُفضل الحجز المسبق من الموقع أو بالتليفون لضمان موعدك، ويتواصل معك فريق العيادة لتأكيده.' },
+  { q: 'متى يكون تقوس ساقي طفلي طبيعيًا؟', a: 'التقوس للخارج شائع وطبيعي غالبًا حتى سن سنتين تقريبًا. استمراره بعد ذلك أو زيادته أو وجوده في جهة واحدة يستدعي الكشف.' },
+  { q: 'هل يوجد حل لطفل الشلل الدماغي الذي يمشي على أطراف أصابعه؟', a: 'في أغلب الحالات توجد خطوة تحسن المشي، من العلاج الطبيعي والأجهزة إلى إطالة الأوتار، حسب تقييم الحالة.' },
+  { q: 'هل السن يمنع عملية تغيير المفصل؟', a: 'السن وحده لا يمنع العملية؛ الأهم هو الحالة الصحية العامة ومدى تأثير الخشونة على حياتك اليومية.' },
+  { q: 'هل يمكن إرسال الأشعة قبل الحضور من خارج مصر؟', a: 'نعم، يمكن إرسال الأشعة والتقارير مسبقًا للاطلاع عليها وتحديد موعد مناسب لحضورك.' },
+];
+const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) };
+---
+<Base
+  title={`${doctor.fullName} | استشاري جراحة العظام وعظام الأطفال في القاهرة`}
+  description="أ.د. رضا الهميمي، استشاري جراحة العظام وعظام الأطفال والتشوهات الخلقية، زمالة كلية الجراحين الملكية بإدنبرة. احجز كشفك في مدينة نصر أو التجمع الخامس."
+  schema={faqSchema}
+>
+  <!-- Hero -->
+  <section class="hero">
+    <div class="container hero-grid">
+      <div class="hero-head">
+        <span class="eyebrow" data-reveal>أستاذ دكتور · جراحة العظام</span>
+        <h1 class="hero-name" data-reveal>{doctor.fullName}</h1>
+        <p class="hero-role" data-reveal>استشاري جراحة العظام وعظام الأطفال والتشوهات الخلقية</p>
+      </div>
+      <div class="hero-credbox">
+        <ul class="hero-creds" data-reveal>
+          <li>استشاري جراحة المناظير والطب الرياضي</li>
+          <li>زمالة كلية الجراحين الملكية بإدنبرة</li>
+          <li>زمالة كلية الجراحين الأيرلندية</li>
+          <li>ماجستير جراحة العظام، جامعة عين شمس</li>
+          <li>مستشار العظام بالقوات المسلحة</li>
+          <li>مدير المجمع الطبي للقوات المسلحة بالجلاء سابقًا</li>
+        </ul>
+      </div>
+      <div class="hero-rest">
+
+        <div class="hero-ctas" data-reveal>
+          <a href={u('/book/')} class="btn btn--primary"><Icon name="calendar" size={18} /> احجز كشفك أونلاين</a>
+          <a href={u('/about/')} class="btn btn--ghost">تعرّف على الدكتور</a>
+        </div>
+        <div class="hero-proof" data-reveal>
+          <div class="stars" aria-hidden="true">{[1,2,3,4,5].map(() => <Icon name="star" size={16} />)}</div>
+          <span><strong>{doctor.rating.value}</strong> من 5 · {doctor.rating.count} تقييمًا من المرضى على {doctor.rating.source}</span>
+        </div>
+      </div>
+      <div class="hero-media" data-reveal>
+        <div class="arch">
+          <img src={u('/images/dr-reda-standing-pocket-1200.webp')} alt={doctor.fullName} width="833" height="1224" fetchpriority="high" />
+        </div>
+        <div class="float-card fc-1">
+          <Icon name="shield" size={22} />
+          <span><strong>زمالتان دوليتان</strong><small>إدنبرة وأيرلندا</small></span>
+        </div>
+        <div class="float-card fc-2">
+          <Icon name="pin" size={22} />
+          <span><strong>فرعان</strong><small>مدينة نصر والتجمع الخامس</small></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pathways -->
+  <section class="section">
+    <div class="container">
+      <div class="section-head center" data-reveal>
+        <div>
+          <span class="eyebrow">التخصصات</span>
+          <h2 class="h-section">اختر ما يناسب حالتك</h2>
+          <p class="lead">أربعة مجالات رئيسية، ولكل حالة صفحة تشرح الأعراض وخيارات العلاج.</p>
+        </div>
+      </div>
+      <div class="paths">
+        <a class="card path" href={u('/specialties/#children')} data-reveal>
+          <span class="icon-badge"><Icon name="child" /></span>
+          <h3 class="h-card">عظام الأطفال والتشوهات</h3>
+          <p>تقوس الساقين، القدم المخلبية، الشلل الدماغي، خلع الفخذ الولادي، واختلاف طول الساقين.</p>
+          <span class="more">اعرف المزيد ←</span>
+        </a>
+        <a class="card path" href={u('/specialties/#joints')} data-reveal>
+          <span class="icon-badge"><Icon name="joint" /></span>
+          <h3 class="h-card">المفاصل والخشونة</h3>
+          <p>خشونة الركبة والحوض، حقن البلازما والزيت، وتغيير مفصل الركبة والحوض.</p>
+          <span class="more">اعرف المزيد ←</span>
+        </a>
+        <a class="card path" href={u('/specialties/#sports')} data-reveal>
+          <span class="icon-badge"><Icon name="sport" /></span>
+          <h3 class="h-card">المناظير وإصابات الملاعب</h3>
+          <p>الرباط الصليبي، الغضروف الهلالي، قطع وتر أكيليس، والتواء الكاحل المتكرر.</p>
+          <span class="more">اعرف المزيد ←</span>
+        </a>
+        <a class="card path" href={u('/specialties/#fractures')} data-reveal>
+          <span class="icon-badge"><Icon name="bone" /></span>
+          <h3 class="h-card">الكسور والأكياس العظمية</h3>
+          <p>كسور الأطفال ومراكز النمو، والكسور المتأخرة الالتئام، والأكياس العظمية.</p>
+          <span class="more">اعرف المزيد ←</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- About teaser -->
+  <section class="section section--ivory about">
+    <div class="container about-grid">
+      <div class="about-media" data-reveal>
+        <img src={u('/images/dr-reda-seated-flag-1200.webp')} alt={`${doctor.fullName} في مكتبه`} width="823" height="1224" loading="lazy" />
+      </div>
+      <div class="about-copy">
+        <span class="eyebrow" data-reveal>عن الدكتور</span>
+        <h2 class="h-section" data-reveal>مسيرة بين القوات المسلحة والممارسة الخاصة</h2>
+        <p class="lead" data-reveal>عمل أ.د. رضا الهميمي استشاريًا لجراحة العظام وعظام الأطفال والتشوهات الخلقية بالقوات المسلحة، وتولى إدارة المجمع الطبي بالجلاء ومركز الطب الطبيعي والتأهيلي بالعجوزة. واليوم يستقبل مرضاه في مدينة نصر والتجمع الخامس.</p>
+        <blockquote data-reveal>
+          «عبارة "مفيش حل" من أكبر الظلم لطفل وأسرته. في أغلب الحالات هناك خطوة تُحسّن الحياة، ودورنا أن نجدها.»
+          <cite>— {doctor.fullName}</cite>
+        </blockquote>
+        <a href={u('/about/')} class="btn btn--primary" data-reveal>اقرأ المزيد عن الدكتور</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Specialties -->
+  <section class="section">
+    <div class="container">
+      <div class="section-head" data-reveal>
+        <div>
+          <span class="eyebrow">التخصصات</span>
+          <h2 class="h-section">مجالات التخصص</h2>
+          <p class="lead">لكل حالة صفحة تشرح الأعراض، ومتى تزور الطبيب، وخيارات العلاج من الأبسط إلى الجراحة.</p>
+        </div>
+        <a href={u('/specialties/')} class="btn btn--ghost btn--sm">كل التخصصات</a>
+      </div>
+      <div class="grid grid--3">
+        {featured.map((s) => (
+          <a class="card spec" href={u(`/specialties/${s.slug}/`)} data-reveal>
+            <h3 class="h-card">{s.name}</h3>
+            <p>{s.short}</p>
+            <span class="more">التفاصيل ←</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Journey -->
+  <section class="section section--navy journey">
+    <div class="container">
+      <div class="section-head" data-reveal>
+        <div>
+          <span class="eyebrow">رحلة العلاج</span>
+          <h2 class="h-section">من أول زيارة حتى تعود لحركتك</h2>
+        </div>
+      </div>
+      <ol class="steps">
+        {[
+          { icon: 'steth', t: 'الكشف والتشخيص', d: 'فحص دقيق ومراجعة الأشعة، وطلب ما يلزم فقط من فحوصات.' },
+          { icon: 'scan', t: 'شرح الخطة', d: 'تفهم حالتك وخيارات العلاج المتاحة، من الأبسط إلى الجراحة.' },
+          { icon: 'heart', t: 'العلاج', d: 'علاج تحفظي أو تدخل جراحي في التوقيت المناسب لحالتك.' },
+          { icon: 'walk', t: 'المتابعة والتأهيل', d: 'برنامج متابعة وعلاج طبيعي حتى تعود لحياتك الطبيعية.' },
+        ].map((s, i) => (
+          <li data-reveal style={`transition-delay:${i * 90}ms`}>
+            <span class="step-icon"><Icon name={s.icon} /></span>
+            <span class="step-num">{i + 1}</span>
+            <h3>{s.t}</h3>
+            <p>{s.d}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- Videos -->
+  <section class="section">
+    <div class="container">
+      <div class="section-head" data-reveal>
+        <div>
+          <span class="eyebrow">الفيديوهات والبودكاست</span>
+          <h2 class="h-section">بودكاست وفيديوهات يشرح فيها الدكتور كل حالة</h2>
+          <p class="lead">أكثر من {videos.length} فيديو بين حلقات البودكاست وفيديوهات الاستوديو والحالات الحقيقية.</p>
+        </div>
+        <a href={u('/videos/')} class="btn btn--ghost btn--sm">كل الفيديوهات</a>
+      </div>
+      <div class="vrow">{homeVideos.map((v) => <VideoCard v={v} />)}</div>
+    </div>
+  </section>
+
+  <!-- Cases -->
+  <section class="section section--ivory">
+    <div class="container">
+      <div class="section-head" data-reveal>
+        <div>
+          <span class="eyebrow">قصص المرضى</span>
+          <h2 class="h-section">حالات حقيقية من العيادة</h2>
+          <p class="lead">شاهد حالات عالجها الدكتور، بموافقة أصحابها، من التشخيص حتى النتيجة.</p>
+        </div>
+        <a href={u('/cases/')} class="btn btn--ghost btn--sm">كل الحالات</a>
+      </div>
+      <div class="case-grid">
+        {featuredCases.map((c) => <CaseCard c={c} />)}
+      </div>
+    </div>
+  </section>
+
+  <!-- Booking -->
+  <section class="section section--navy" id="book">
+    <div class="container book-grid">
+      <div class="book-copy">
+        <span class="eyebrow" data-reveal>الحجز</span>
+        <h2 class="h-section" data-reveal>احجز موعدك بنفسك في دقيقة</h2>
+        <p class="lead" data-reveal>اختر الفرع واليوم المناسب لك. يصل الحجز إلى العيادة مباشرة، ويتواصل معك فريق الاستقبال للتأكيد.</p>
+        <p class="book-phone" data-reveal>أو اتصل على: <a href={`tel:${primaryPhone}`} dir="ltr">{primaryPhone}</a></p>
+        <ul class="branch-mini" data-reveal>
+          {branches.map((b) => (
+            <li>
+              <strong>{b.name}</strong>
+              <span>{b.days.map((d) => dayNames[d]).join('، ')} · {b.hours}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div data-reveal><Booking /></div>
+    </div>
+  </section>
+
+  <!-- Articles -->
+  <section class="section">
+    <div class="container">
+      <div class="section-head" data-reveal>
+        <div>
+          <span class="eyebrow">المقالات</span>
+          <h2 class="h-section">اقرأ قبل زيارتك</h2>
+        </div>
+        <a href={u('/blog/')} class="btn btn--ghost btn--sm">كل المقالات</a>
+      </div>
+      <div class="grid grid--3">
+        {posts.map((p) => (
+          <a class="card post" href={u(`/blog/${p.id}/`)} data-reveal>
+            <span class="post-cat">{p.data.category}</span>
+            <h3 class="h-card">{p.data.title}</h3>
+            <p>{p.data.description}</p>
+            <span class="more">اقرأ المقال ←</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="section section--ivory">
+    <div class="container faq-wrap">
+      <div data-reveal>
+        <span class="eyebrow">أسئلة شائعة</span>
+        <h2 class="h-section">أسئلة يطرحها المرضى كثيرًا</h2>
+        <p class="lead">لم تجد إجابتك؟ تصفح كل الأسئلة أو تواصل مع العيادة.</p>
+        <a href={u('/faq/')} class="btn btn--ghost btn--sm" style="margin-top:20px">كل الأسئلة</a>
+      </div>
+      <div class="faq" data-reveal>
+        {faqs.map((f) => (<details><summary>{f.q}</summary><p>{f.a}</p></details>))}
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero { position: relative; overflow: hidden; padding-block: clamp(40px, 6vw, 72px) clamp(64px, 8vw, 104px); background:
+    radial-gradient(1200px 500px at 0% 0%, rgba(217,184,138,.18), transparent 60%), var(--paper); }
+  .hero-grid { display: grid; grid-template-columns: 1.1fr .9fr; grid-template-areas: "head media" "creds media" "rest media"; column-gap: clamp(32px, 5vw, 72px); row-gap: 22px; align-items: end; }
+  .hero-credbox { grid-area: creds; }
+  .hero-head { grid-area: head; display: flex; flex-direction: column; gap: 16px; }
+  .hero-rest { grid-area: rest; display: flex; flex-direction: column; gap: 20px; align-self: start; }
+  .hero-media { grid-area: media; align-self: center; }
+  .hero-name { font-size: clamp(40px, 6.2vw, 76px); line-height: 1.15; color: var(--navy); }
+  .hero-role { font: 600 clamp(19px, 2vw, 26px)/1.6 var(--f-head); color: var(--wood-dark); }
+  .hero-creds { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 22px; }
+  .hero-creds li { position: relative; padding-inline-start: 22px; font-size: 15.5px; color: var(--ink); line-height: 1.6; }
+  .hero-creds li::before { content: ''; position: absolute; inset-inline-start: 0; top: 9px; width: 10px; height: 10px; border-radius: 50%; background: var(--wood); box-shadow: 0 0 0 4px rgba(168,115,63,.15); }
+  .hero-ctas { display: flex; flex-wrap: wrap; gap: 12px; }
+  .hero-proof { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; font-size: 15px; color: var(--muted); padding-top: 16px; border-top: 1px solid var(--line); }
+  .hero-proof strong { color: var(--navy); font-size: 17px; }
+  .stars { display: flex; color: var(--wood); }
+  .stars :global(svg) { fill: currentColor; }
+  .hero-media { position: relative; justify-self: center; width: min(440px, 100%); }
+  .arch { border-radius: 260px 260px 24px 24px; overflow: hidden; background: linear-gradient(180deg, #8a5a2f, #5d3a1d); box-shadow: var(--shadow); aspect-ratio: 833 / 1080; }
+  .arch img { width: 100%; height: 100%; object-fit: cover; object-position: center top; }
+  .float-card { position: absolute; display: flex; align-items: center; gap: 12px; background: rgba(252,250,246,.96); border: 1px solid var(--line); border-radius: 16px; padding: 14px 18px; box-shadow: var(--shadow); color: var(--wood-dark); }
+  .float-card span { display: flex; flex-direction: column; line-height: 1.4; color: var(--navy); }
+  .float-card small { color: var(--muted); font-size: 13px; }
+  .fc-1 { inset-inline-start: -36px; top: 22%; }
+  .fc-2 { inset-inline-end: -28px; bottom: 12%; }
+  @media (max-width: 900px) {
+    .hero { padding-top: 24px; padding-bottom: 40px; }
+    .hero-grid { grid-template-columns: minmax(0, 1fr) 42%; grid-template-areas: "head media" "creds media" "rest rest"; column-gap: 14px; row-gap: 16px; align-items: center; }
+    .hero-head { gap: 10px; }
+    .hero-grid { align-items: stretch; }
+    .hero-media { width: 100%; align-self: stretch; position: relative; min-height: 220px; }
+    .arch { position: absolute; inset: 0; aspect-ratio: auto; border-radius: 120px 120px 16px 16px; }
+    .arch img { transform: scale(1.12); transform-origin: 50% 0%; object-position: 50% 0%; margin-top: -4%; }
+    .float-card { display: none; }
+    }
+  @media (max-width: 560px) {
+    .hero-name { font-size: 31px; }
+    .hero-role { font-size: 16px; line-height: 1.6; }
+    .hero-head .eyebrow { font-size: 12.5px; }
+    .hero-head .eyebrow::before { width: 16px; }
+    .hero-creds { grid-template-columns: 1fr; gap: 8px; }
+    .hero-creds li { font-size: 13.5px; line-height: 1.55; padding-inline-start: 16px; }
+    .hero-creds li::before { width: 7px; height: 7px; top: 8px; box-shadow: none; }
+    .hero-ctas { justify-content: center; flex-wrap: nowrap; gap: 10px; }
+    .hero-ctas .btn { flex: 1 1 0; padding-inline: 12px; font-size: 15px; min-width: 0; }
+    .hero-proof { justify-content: center; text-align: center; }
+    .hero-proof { font-size: 14px; }
+  }
+
+  .creds { background: var(--navy); color: var(--ivory); }
+  .creds-grid { display: grid; grid-template-columns: repeat(4, 1fr); }
+  .cred { display: flex; flex-direction: column; gap: 4px; padding: 34px 26px; border-inline-start: 1px solid rgba(255,255,255,.1); }
+  .cred:first-child { border-inline-start: 0; }
+  .cred .num { font: 600 13px var(--f-body); color: var(--sand); }
+  .cred strong { font: 700 19px/1.5 var(--f-head); }
+  .cred small { color: #aeb9cd; font-size: 14px; }
+  @media (max-width: 900px) { .creds-grid { grid-template-columns: 1fr 1fr; } .cred:nth-child(3) { border-inline-start: 0; } .cred { border-top: 1px solid rgba(255,255,255,.1); } }
+  @media (max-width: 480px) { .creds-grid { grid-template-columns: 1fr; } .cred { border-inline-start: 0; } }
+
+  .section-head.center { justify-content: center; text-align: center; }
+  .section-head.center > div { align-items: center; }
+  .paths { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
+  .paths .card { padding: 28px 24px; }
+  .paths .card p { font-size: 15px; }
+  .paths .card .more { margin-top: auto; }
+  @media (max-width: 960px) { .paths { grid-template-columns: 1fr 1fr; gap: 12px; } .paths .card { padding: 20px 16px; gap: 10px; border-radius: 20px; } .paths .h-card { font-size: 18px; } .paths .icon-badge { width: 44px; height: 44px; } .paths .card p { font-size: 14px; line-height: 1.7; } }
+  .vrow { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 18px; }
+  @media (max-width: 960px) { .vrow { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px 12px; } }
+  @media (max-width: 560px) { .vrow { grid-template-columns: 1fr 1fr; } }
+
+  .about-grid { display: grid; grid-template-columns: .85fr 1.15fr; gap: clamp(32px, 6vw, 88px); align-items: center; }
+  .about-media img { border-radius: var(--radius-lg); box-shadow: var(--shadow); aspect-ratio: 4 / 5; object-fit: cover; object-position: center 20%; width: 100%; }
+  .about-copy { display: flex; flex-direction: column; gap: 22px; align-items: flex-start; }
+  .about-copy blockquote { margin: 0; padding: 22px 26px; background: var(--white); border-inline-start: 3px solid var(--wood); border-radius: 0 16px 16px 0; font: 500 19px/1.8 var(--f-head); }
+  .about-copy cite { display: block; margin-top: 10px; font: 400 14px var(--f-body); color: var(--muted); font-style: normal; }
+  @media (max-width: 900px) { .about-grid { grid-template-columns: 1fr; } .about-media { max-width: 460px; } }
+
+  .spec { border-top: 3px solid var(--navy); }
+
+  .steps { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; counter-reset: s; }
+  .steps li { position: relative; padding: 28px 24px; border: 1px solid rgba(255,255,255,.12); border-radius: var(--radius-lg); background: rgba(255,255,255,.03); display: flex; flex-direction: column; gap: 10px; }
+  .step-icon { color: var(--sand); }
+  .step-num { position: absolute; top: 20px; inset-inline-end: 24px; font: 700 44px/1 var(--f-head); color: rgba(217,184,138,.22); }
+  .steps h3 { font-size: 20px; }
+  .steps p { color: #c6cfdf; font-size: 15.5px; }
+  @media (max-width: 960px) { .steps { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 560px) { .steps { grid-template-columns: 1fr; } }
+
+  .book-grid { display: grid; grid-template-columns: .8fr 1.2fr; gap: clamp(32px, 5vw, 64px); align-items: start; }
+  .book-copy { display: flex; flex-direction: column; gap: 18px; position: sticky; top: 110px; }
+  .book-phone a { font-weight: 700; font-size: 22px; text-decoration: none; }
+  .branch-mini { list-style: none; padding: 0; margin: 10px 0 0; display: grid; gap: 14px; }
+  .branch-mini li { display: grid; gap: 2px; padding: 16px 18px; border: 1px solid rgba(255,255,255,.14); border-radius: 16px; }
+  .branch-mini strong { font-family: var(--f-head); font-size: 18px; color: var(--ivory); }
+  .branch-mini span { font-size: 14.5px; color: #c6cfdf; }
+  @media (max-width: 960px) { .book-grid { grid-template-columns: 1fr; } .book-copy { position: static; } }
+
+  .post-cat { font-size: 13px; font-weight: 700; color: var(--wood-dark); }
+  .faq-wrap { display: grid; grid-template-columns: .8fr 1.2fr; gap: clamp(32px, 5vw, 64px); }
+  .faq-wrap > div:first-child { display: flex; flex-direction: column; gap: 16px; align-items: flex-start; }
+  @media (max-width: 900px) { .faq-wrap { grid-template-columns: 1fr; } }
+</style>

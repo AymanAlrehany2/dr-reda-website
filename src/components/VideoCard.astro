@@ -1,0 +1,31 @@
+---
+import Icon from './Icon.astro';
+import { u } from '../lib/url';
+interface Props { v: { title: string; url: string; thumb: string; series?: string; episode?: number; cat: string }; }
+const { v } = Astro.props;
+const label = v.series ? `البودكاست · ${v.series} ${v.episode}` : v.cat === 'case' ? 'حالة حقيقية' : v.cat === 'phone' ? 'أسئلة المرضى' : 'من الاستوديو';
+---
+<a class={`vcard${v.cat === 'case' ? ' is-case' : ''}`} href={v.url} target="_blank" rel="noopener" data-video={v.url}>
+  <span class="vthumb">
+    <img src={u(v.thumb)} alt="" loading="lazy" width="270" height="480" />
+    <span class="vplay"><Icon name="play" size={18} /></span>
+  </span>
+  <span class="vmeta">
+    <small>{label}</small>
+    <strong>{v.title}</strong>
+  </span>
+</a>
+<style>
+  .vcard { display: flex; flex-direction: column; gap: 10px; text-decoration: none; color: var(--ink); }
+  .vthumb { position: relative; display: block; aspect-ratio: 9 / 14; border-radius: 18px; overflow: hidden; background: var(--navy); }
+  .vthumb img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s ease; }
+  .vthumb::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 55%, rgba(13,28,56,.55)); }
+  .vcard:hover .vthumb img { transform: scale(1.05); }
+  .vplay { position: absolute; z-index: 1; inset-inline-start: 12px; bottom: 12px; width: 40px; height: 40px; border-radius: 50%; background: var(--sand); color: var(--navy); display: grid; place-items: center; }
+  .is-case .vplay { bottom: auto; top: 10px; background: rgba(252,250,246,.92); }
+  .is-case .vthumb::after { display: none; }
+  .vplay :global(svg) { fill: currentColor; margin-inline-start: 2px; }
+  .vmeta { display: grid; gap: 2px; }
+  .vmeta small { font-size: 12.5px; font-weight: 600; color: var(--wood-dark); }
+  .vmeta strong { font: 600 15.5px/1.6 var(--f-body); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+</style>

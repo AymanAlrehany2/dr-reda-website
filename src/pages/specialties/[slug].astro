@@ -1,0 +1,127 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import CaseCard from '../../components/CaseCard.astro';
+import Icon from '../../components/Icon.astro';
+import { specialties, groups, type Specialty } from '../../data/specialties';
+import { getCase } from '../../data/cases';
+import { doctor } from '../../data/site';
+import { getCollection } from 'astro:content';
+import { u } from '../../lib/url';
+
+export function getStaticPaths() {
+  return specialties.map((s) => ({ params: { slug: s.slug }, props: { s } }));
+}
+const { s } = Astro.props as { s: Specialty };
+const relatedCases = (s.cases ?? []).map(getCase).filter(Boolean);
+const posts = (await getCollection('blog', ({ data }) => !data.draft && data.specialty === s.slug));
+const siblings = specialties.filter((x) => x.group === s.group && x.slug !== s.slug);
+const schema = [
+  { '@context': 'https://schema.org', '@type': 'MedicalWebPage', name: s.h1, about: { '@type': 'MedicalCondition', name: s.name }, reviewedBy: { '@type': 'Physician', name: doctor.fullName } },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: s.faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+];
+---
+<Base title={`${s.h1} | ${doctor.fullName}`} description={`${s.short} ${doctor.fullName}، استشاري جراحة العظام في مدينة نصر والتجمع الخامس.`} schema={schema}>
+  <PageHero title={s.h1} eyebrow={groups[s.group].name} lead={s.intro} crumbs={[{ href: '/specialties/', label: 'التخصصات' }, { label: s.name }]}>
+    <div class="hero-ctas"><a href={u('/book/')} class="btn btn--primary"><Icon name="calendar" size={18} /> احجز كشفك</a></div>
+  </PageHero>
+
+  <section class="section">
+    <div class="container layout">
+      <article class="prose">
+        <h2>الأعراض والعلامات</h2>
+        <ul class="checklist">{s.symptoms.map((x) => <li>{x}</li>)}</ul>
+
+        <h2>الأسباب</h2>
+        <p>{s.causes}</p>
+
+        <h2>متى تزور الطبيب؟</h2>
+        <ul class="checklist">{s.when.map((x) => <li>{x}</li>)}</ul>
+
+        <h2>خيارات العلاج</h2>
+        <div class="treat">
+          {s.treatments.map((t, i) => (
+            <div class="treat-item"><span class="n">{i + 1}</span><div><h3>{t.title}</h3><p>{t.text}</p></div></div>
+          ))}
+        </div>
+
+        <h2>التعافي والمتابعة</h2>
+        <p>{s.recovery}</p>
+
+        <h2>أسئلة شائعة</h2>
+        <div class="faq">{s.faq.map((f) => (<details><summary>{f.q}</summary><p>{f.a}</p></details>))}</div>
+
+        <p class="disclaimer">المعلومات في هذه الصفحة للتوعية ولا تغني عن الكشف. خطة العلاج تختلف من مريض لآخر.</p>
+      </article>
+
+      <aside class="side">
+        <div class="side-card">
+          <img src={u('/images/dr-reda-arms-600.webp')} alt={doctor.fullName} width="600" height="865" loading="lazy" />
+          <div>
+            <strong>{doctor.fullName}</strong>
+            <small>{doctor.role}</small>
+          </div>
+          <a href={u('/book/')} class="btn btn--primary">احجز كشفك</a>
+        </div>
+        {siblings.length > 0 && (
+          <nav class="side-list" aria-label="تخصصات مرتبطة">
+            <strong>في نفس المجال</strong>
+            {siblings.map((x) => <a href={u(`/specialties/${x.slug}/`)}>{x.name}</a>)}
+          </nav>
+        )}
+      </aside>
+    </div>
+  </section>
+
+  {relatedCases.length > 0 && (
+    <section class="section section--ivory">
+      <div class="container">
+        <div class="section-head"><div><span class="eyebrow">من العيادة</span><h2 class="h-section">حالات مشابهة</h2></div></div>
+        <div class="case-grid">{relatedCases.map((c) => <CaseCard c={c!} />)}</div>
+      </div>
+    </section>
+  )}
+
+  {posts.length > 0 && (
+    <section class="section">
+      <div class="container">
+        <div class="section-head"><div><span class="eyebrow">اقرأ أيضًا</span><h2 class="h-section">مقالات عن {s.name}</h2></div></div>
+        <div class="grid grid--3">{posts.map((p) => (
+          <a class="card" href={u(`/blog/${p.id}/`)}><h3 class="h-card">{p.data.title}</h3><p>{p.data.description}</p><span class="more">اقرأ المقال ←</span></a>
+        ))}</div>
+      </div>
+    </section>
+  )}
+
+  <section class="section section--navy cta">
+    <div class="container cta-inner">
+      <h2 class="h-section">قلق بخصوص {s.name}؟</h2>
+      <p class="lead">احجز كشفك واحصل على تشخيص دقيق وخطة واضحة.</p>
+      <a href={u('/book/')} class="btn btn--wood">احجز موعدك الآن</a>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .hero-ctas { margin-top: 8px; }
+  .layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: clamp(32px, 5vw, 72px); align-items: start; }
+  .layout .prose > h2:first-child { margin-top: 0; }
+  .treat { display: grid; gap: 14px; margin-bottom: 20px; }
+  .treat-item { display: flex; gap: 18px; padding: 22px; background: var(--ivory); border-radius: var(--radius); }
+  .treat-item .n { flex: none; width: 40px; height: 40px; border-radius: 50%; background: var(--navy); color: var(--sand); display: grid; place-items: center; font: 700 18px var(--f-head); }
+  .treat-item h3 { margin: 0 0 4px; font-size: 19px; }
+  .treat-item p { margin: 0; color: var(--muted); }
+  .side { position: sticky; top: 104px; display: grid; gap: 20px; }
+  .side-card { background: var(--white); border: 1px solid var(--line); border-radius: var(--radius-lg); overflow: hidden; display: grid; gap: 14px; padding-bottom: 22px; }
+  .side-card img { aspect-ratio: 1 / 1; object-fit: cover; object-position: center 15%; width: 100%; }
+  .side-card div { display: grid; gap: 2px; padding-inline: 22px; }
+  .side-card strong { font: 700 19px var(--f-head); }
+  .side-card small { color: var(--muted); font-size: 14px; line-height: 1.6; }
+  .side-card .btn { margin-inline: 22px; }
+  .side-list { display: grid; gap: 4px; background: var(--ivory); border-radius: var(--radius-lg); padding: 22px; }
+  .side-list strong { margin-bottom: 6px; }
+  .side-list a { text-decoration: none; color: var(--navy); padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 15.5px; }
+  .side-list a:last-child { border-bottom: 0; }
+  @media (max-width: 960px) { .layout { grid-template-columns: 1fr; } .side { position: static; } .side-card { max-width: 420px; } }
+  .cta-inner { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 18px; }
+</style>

@@ -1,0 +1,136 @@
+---
+// Booking form: sends the reservation straight to the HMC system's online reservations.
+import { branches, bookingApi, dayNames, primaryPhone } from '../data/site';
+interface Props { dark?: boolean; }
+const { dark = false } = Astro.props;
+const config = {
+  api: bookingApi.url,
+  doctorId: bookingApi.doctorId,
+  departmentId: bookingApi.departmentId,
+  phone: primaryPhone,
+  branches: branches.map((b) => ({ id: b.id, name: b.name, days: b.days, hours: b.hours })),
+  dayNames,
+};
+---
+<form class:list={['booking', { dark }]} data-booking novalidate>
+  <script type="application/json" data-booking-config set:html={JSON.stringify(config)} />
+  <fieldset>
+    <legend>١ — اختر الفرع</legend>
+    <div class="choices">
+      {branches.map((b, i) => (
+        <label class="choice">
+          <input type="radio" name="branch" value={b.id} checked={i === 0} />
+          <span><strong>{b.name}</strong><small>{b.hours}</small></span>
+        </label>
+      ))}
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>٢ — اختر اليوم</legend>
+    <div class="days" data-days aria-live="polite"></div>
+  </fieldset>
+
+  <fieldset>
+    <legend>٣ — بياناتك</legend>
+    <div class="fields">
+      <label>الاسم<input type="text" name="name" autocomplete="name" required placeholder="اسم المريض" /></label>
+      <label>رقم الموبايل<input type="tel" name="phone" autocomplete="tel" inputmode="numeric" required placeholder="01xxxxxxxxx" dir="ltr" /></label>
+    </div>
+  </fieldset>
+
+  <p class="msg" data-msg role="status"></p>
+  <button type="submit" class="btn btn--primary submit" data-submit>تأكيد الحجز</button>
+  <p class="note">يصل حجزك مباشرة إلى العيادة، ويتواصل معك فريق الاستقبال لتأكيد الموعد والساعة.</p>
+</form>
+
+<script>
+  const toLatin = (s: string) => s.replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d))).replace(/[۰-۹]/g, (d) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)));
+  const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+  document.querySelectorAll<HTMLFormElement>('[data-booking]').forEach((form) => {
+    const cfg = JSON.parse(form.querySelector('[data-booking-config]')!.textContent || '{}');
+    const daysBox = form.querySelector<HTMLElement>('[data-days]')!;
+    const msg = form.querySelector<HTMLElement>('[data-msg]')!;
+    const submit = form.querySelector<HTMLButtonElement>('[data-submit]')!;
+    let selectedDate = '';
+
+    const renderDays = () => {
+      const branchId = Number((form.elements.namedItem('branch') as RadioNodeList).value);
+      const branch = cfg.branches.find((b: any) => b.id === branchId);
+      const today = new Date(); today.setHours(0, 0, 0, 0);
+      const opts = [...branch.days].map((dow: number) => {
+        let off = (dow - today.getDay() + 7) % 7; if (off === 0 && new Date().getHours() >= 18) off = 7;
+        const d = new Date(today); d.setDate(today.getDate() + off);
+        return { dow, date: d };
+      }).sort((a: any, b: any) => a.date - b.date);
+      daysBox.innerHTML = opts.map((o: any, i: number) => `<label class="day"><input type="radio" name="date" value="${iso(o.date)}" ${i === 0 ? 'checked' : ''}/><span><b>${cfg.dayNames[o.dow]}</b></span></label>`).join('');
+      selectedDate = (daysBox.querySelector('input:checked') as HTMLInputElement)?.value || '';
+    };
+    form.addEventListener('change', (e) => {
+      const t = e.target as HTMLInputElement;
+      if (t.name === 'branch') renderDays();
+      if (t.name === 'date') selectedDate = t.value;
+    });
+    renderDays();
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      msg.className = 'msg'; msg.textContent = '';
+      const name = (form.elements.namedItem('name') as HTMLInputElement).value.trim();
+      const phone = toLatin((form.elements.namedItem('phone') as HTMLInputElement).value).replace(/\D/g, '');
+      if (name.length < 3) { msg.className = 'msg err'; msg.textContent = 'من فضلك اكتب اسم المريض.'; return; }
+      if (!/^01[0125]\d{8}$/.test(phone) && !/^\d{8,15}$/.test(phone)) { msg.className = 'msg err'; msg.textContent = 'من فضلك اكتب رقم موبايل صحيح.'; return; }
+      if (!selectedDate) { msg.className = 'msg err'; msg.textContent = 'من فضلك اختر يوم الحجز.'; return; }
+      const branchId = Number((form.elements.namedItem('branch') as RadioNodeList).value);
+      const type = 'examination';
+      submit.disabled = true; submit.textContent = 'جارٍ إرسال الحجز…';
+      try {
+        const res = await fetch(cfg.api, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+          body: JSON.stringify({ branch_id: branchId, department_id: cfg.departmentId, doctor_id: cfg.doctorId, booking_date: selectedDate, reservation_type: type, name, phone }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || data.status === false) throw new Error(data.message || 'error');
+        form.reset(); renderDays();
+        msg.className = 'msg ok';
+        msg.textContent = 'تم استلام حجزك بنجاح. سيتواصل معك فريق العيادة قريبًا لتأكيد الموعد.';
+        (window as any).fbq?.('track', 'Lead'); (window as any).gtag?.('event', 'generate_lead');
+      } catch {
+        msg.className = 'msg err';
+        msg.innerHTML = `تعذر إرسال الحجز الآن. اتصل بنا مباشرة على <a href="tel:${cfg.phone}" dir="ltr">${cfg.phone}</a>`;
+      } finally {
+        submit.disabled = false; submit.textContent = 'تأكيد الحجز';
+      }
+    });
+  });
+</script>
+
+<style>
+  .booking { display: grid; gap: 22px; background: var(--white); border-radius: var(--radius-lg); padding: clamp(22px, 4vw, 40px); border: 1px solid var(--line); color: var(--ink); }
+  fieldset { border: 0; margin: 0; padding: 0; display: grid; gap: 12px; min-width: 0; }
+  legend { font-weight: 700; font-size: 16px; margin-bottom: 10px; color: var(--navy); }
+  .choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 10px; }
+  .choice, :global(.booking .day) { position: relative; cursor: pointer; }
+  .choice input, :global(.booking .day input) { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
+  .choice span, :global(.booking .day span) { display: flex; flex-direction: column; gap: 2px; border: 1.5px solid var(--line); border-radius: 14px; padding: 14px 16px; transition: .2s; min-height: 52px; justify-content: center; }
+  .choice small { color: var(--muted); font-size: 13.5px; }
+  .choice input:checked + span, :global(.booking .day input:checked + span) { border-color: var(--navy); background: var(--navy); color: var(--ivory); }
+  .choice input:checked + span small, :global(.booking .day input:checked + span small) { color: var(--sand); }
+  .choice input:focus-visible + span, :global(.booking .day input:focus-visible + span) { outline: 3px solid var(--wood); outline-offset: 2px; }
+  .days { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  :global(.booking .day span) { text-align: center; align-items: center; padding: 10px 8px; }
+  :global(.booking .day small) { font-size: 13px; color: var(--muted); }
+  .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 14px; }
+  .fields label { display: grid; gap: 8px; font-weight: 600; font-size: 15px; }
+  .fields input { width: 100%; min-width: 0; font: 400 16px var(--f-body); padding: 14px 16px; border: 1.5px solid var(--line); border-radius: 14px; background: var(--paper); min-height: 52px; }
+  .fields input:focus { border-color: var(--navy); outline: none; background: #fff; }
+  .submit { width: 100%; min-height: 58px; font-size: 17px; }
+  .submit:disabled { opacity: .7; cursor: progress; }
+  .note { font-size: 14px; color: var(--muted); text-align: center; }
+  .msg:empty { display: none; }
+  .msg { padding: 14px 16px; border-radius: 12px; font-weight: 500; }
+  .msg.ok { background: #e7f4ec; color: var(--ok); }
+  .msg.err { background: #f9e9e9; color: var(--err); }
+</style>

@@ -1,0 +1,210 @@
+---
+import '../styles/global.css';
+import Icon from '../components/Icon.astro';
+import { doctor, branches, nav, whatsapp, primaryPhone } from '../data/site';
+import { u } from '../lib/url';
+
+interface Props {
+  title: string;
+  description: string;
+  image?: string;
+  schema?: Record<string, unknown> | Record<string, unknown>[];
+  noindex?: boolean;
+}
+const { title, description, image = '/images/dr-reda-standing-pocket-1200.webp', schema, noindex = false } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const ogImage = new URL(u(image), Astro.site);
+const path = Astro.url.pathname.replace(import.meta.env.BASE_URL.replace(/\/$/, ''), '') || '/';
+
+const physician = {
+  '@context': 'https://schema.org',
+  '@type': 'Physician',
+  name: doctor.fullName,
+  medicalSpecialty: ['Orthopedic', 'Pediatric'],
+  description: doctor.role,
+  image: ogImage.href,
+  url: new URL(u('/'), Astro.site).href,
+  aggregateRating: { '@type': 'AggregateRating', ratingValue: doctor.rating.value, reviewCount: doctor.rating.count },
+  location: branches.map((b) => ({
+    '@type': 'MedicalClinic', name: `عيادة ${doctor.fullName} — ${b.name}`, telephone: primaryPhone,
+    address: { '@type': 'PostalAddress', streetAddress: b.address, addressLocality: 'القاهرة', addressCountry: 'EG' },
+  })),
+  sameAs: [doctor.social.facebook, doctor.social.instagram],
+};
+const schemas = [physician, ...(schema ? (Array.isArray(schema) ? schema : [schema]) : [])];
+---
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canonical.href} />
+  {noindex && <meta name="robots" content="noindex" />}
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="ar_EG" />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  <meta property="og:image" content={ogImage.href} />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content="#0d1c38" />
+  <link rel="icon" href={u('/favicon.svg')} type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=El+Messiri:wght@500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  {schemas.map((s) => <script type="application/ld+json" set:html={JSON.stringify(s)} />)}
+</head>
+<body>
+  <a class="skip" href="#main">تخطَّ إلى المحتوى</a>
+  <header class="site-header" data-header>
+    <div class="container bar">
+      <a href={u('/')} class="brand" aria-label="الصفحة الرئيسية">
+        <span class="brand-mark" aria-hidden="true">ر.هـ</span>
+        <span class="brand-text">
+          <strong>{doctor.fullName}</strong>
+          <small>{doctor.shortRole}</small>
+        </span>
+      </a>
+      <nav class="main-nav" aria-label="القائمة الرئيسية" data-nav>
+        {nav.map((n) => (
+          <a href={u(n.href)} aria-current={path.startsWith(n.href) ? 'page' : undefined}>{n.label}</a>
+        ))}
+        <a href={u('/book/')} class="btn btn--primary btn--sm nav-cta">احجز موعدك</a>
+      </nav>
+      <button class="menu-btn" type="button" aria-label="فتح القائمة" aria-expanded="false" data-menu>
+        <span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <main id="main"><slot /></main>
+
+  <footer class="site-footer">
+    <div class="container foot-grid">
+      <div class="foot-about">
+        <span class="brand-mark big" aria-hidden="true">ر.هـ</span>
+        <strong>{doctor.fullName}</strong>
+        <p>{doctor.role}. زمالة كلية الجراحين الملكية بإدنبرة، وزمالة كلية الجراحين الأيرلندية.</p>
+        <p class="foot-phone">رقم الحجز: <a href={`tel:${primaryPhone}`} dir="ltr">{primaryPhone}</a></p>
+        <div class="foot-social">
+          <a href={doctor.social.facebook} target="_blank" rel="noopener">فيسبوك</a>
+          <a href={doctor.social.instagram} target="_blank" rel="noopener">انستجرام</a>
+        </div>
+      </div>
+      <div>
+        <h3>الموقع</h3>
+        <ul>
+          {nav.map((n) => <li><a href={u(n.href)}>{n.label}</a></li>)}
+          <li><a href={u('/international/')}>مرضى من خارج مصر</a></li>
+        </ul>
+      </div>
+      {branches.map((b) => (
+        <div>
+          <h3>فرع {b.name}</h3>
+          <p>{b.address}</p>
+          {b.phones.map((p) => <p><a href={`tel:${p}`} dir="ltr">{p}</a></p>)}
+        </div>
+      ))}
+    </div>
+    <div class="container foot-base">
+      <span>© {new Date().getFullYear()} {doctor.fullName}. جميع الحقوق محفوظة.</span>
+      <span><a href={u('/privacy/')}>سياسة الخصوصية</a> · <a href={u('/disclaimer/')}>إخلاء المسؤولية الطبية</a></span>
+    </div>
+  </footer>
+
+  <div class="mobile-bar">
+    <a href={`tel:${primaryPhone}`} class="btn btn--ghost btn--sm"><Icon name="phone" size={18} /> اتصل</a>
+    <a href={`https://wa.me/${whatsapp}`} class="btn btn--ghost btn--sm" target="_blank" rel="noopener"><Icon name="whatsapp" size={18} /> واتساب</a>
+    <a href={u('/book/')} class="btn btn--primary btn--sm"><Icon name="calendar" size={18} /> احجز</a>
+  </div>
+
+  <dialog class="vmodal" data-vmodal aria-label="مشغل الفيديو">
+    <button class="vclose" type="button" aria-label="إغلاق" data-vclose>×</button>
+    <div class="vbox" data-vbox></div>
+    <a class="vext" data-vext target="_blank" rel="noopener">شاهد على فيسبوك</a>
+  </dialog>
+
+  <script>
+    const modal = document.querySelector<HTMLDialogElement>('[data-vmodal]');
+    const box = document.querySelector<HTMLElement>('[data-vbox]');
+    const ext = document.querySelector<HTMLAnchorElement>('[data-vext]');
+    document.addEventListener('click', (e) => {
+      const a = (e.target as HTMLElement).closest<HTMLAnchorElement>('a[data-video]');
+      if (!a || !modal || !box || typeof modal.showModal !== 'function') return;
+      e.preventDefault();
+      const href = a.dataset.video!;
+      box.innerHTML = `<iframe src="https://www.facebook.com/plugins/video.php?href=${encodeURIComponent(href)}&show_text=false&autoplay=true" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="فيديو"></iframe>`;
+      if (ext) ext.href = href;
+      modal.showModal();
+    });
+    const closeModal = () => { modal?.close(); };
+    document.querySelector('[data-vclose]')?.addEventListener('click', closeModal);
+    modal?.addEventListener('click', (e) => { if (e.target === modal) closeModal(); });
+    modal?.addEventListener('close', () => { if (box) box.innerHTML = ''; });
+
+    const header = document.querySelector('[data-header]');
+    const onScroll = () => header?.classList.toggle('is-scrolled', window.scrollY > 12);
+    onScroll(); window.addEventListener('scroll', onScroll, { passive: true });
+    const btn = document.querySelector('[data-menu]');
+    btn?.addEventListener('click', () => {
+      const open = document.body.classList.toggle('menu-open');
+      btn.setAttribute('aria-expanded', String(open));
+    });
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } });
+    }, { rootMargin: '0px 0px -8% 0px' });
+    document.querySelectorAll('[data-reveal]').forEach((el) => io.observe(el));
+  </script>
+
+  <style>
+    .skip { position: absolute; inset-inline-start: 12px; top: -60px; background: var(--navy); color: #fff; padding: 10px 16px; border-radius: 8px; z-index: 100; }
+    .skip:focus { top: 12px; }
+    .site-header { position: sticky; top: 0; z-index: 50; background: rgba(252, 250, 246, .86); backdrop-filter: blur(14px); transition: box-shadow .3s, background .3s; }
+    .site-header.is-scrolled { box-shadow: 0 1px 0 var(--line); background: rgba(252, 250, 246, .96); }
+    .bar { display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 78px; }
+    .brand { display: flex; align-items: center; gap: 12px; text-decoration: none; color: var(--navy); }
+    .brand-mark { width: 44px; height: 44px; border-radius: 50% 50% 12px 12px; background: var(--navy); color: var(--sand); display: grid; place-items: center; font: 700 15px/1 var(--f-body); letter-spacing: -.5px; flex: none; }
+    .brand-mark.big { width: 56px; height: 56px; font-size: 18px; }
+    .brand-text { display: flex; flex-direction: column; line-height: 1.3; }
+    .brand-text strong { font-family: var(--f-head); font-size: 20px; }
+    .brand-text small { font-size: 12.5px; color: var(--muted); }
+    .main-nav { display: flex; align-items: center; gap: 22px; }
+    .main-nav a:not(.btn) { color: var(--navy); text-decoration: none; font-size: 15.5px; font-weight: 500; position: relative; padding-block: 6px; }
+    .main-nav a:not(.btn)::after { content: ''; position: absolute; inset-inline: 0; bottom: 0; height: 2px; background: var(--wood); transform: scaleX(0); transition: transform .25s; }
+    .main-nav a:not(.btn):hover::after, .main-nav a[aria-current]::after { transform: scaleX(1); }
+    .menu-btn { display: none; width: 48px; height: 48px; border: 1px solid var(--line); background: var(--white); border-radius: 12px; cursor: pointer; flex-direction: column; justify-content: center; align-items: center; gap: 6px; }
+    .menu-btn span { width: 20px; height: 2px; background: var(--navy); transition: transform .25s; }
+    @media (max-width: 1180px) {
+      .menu-btn { display: flex; }
+      .main-nav { position: fixed; inset: 78px 0 auto 0; background: var(--paper); flex-direction: column; align-items: stretch; gap: 0; padding: 12px 20px 28px; border-bottom: 1px solid var(--line); box-shadow: var(--shadow); transform: translateY(-12px); opacity: 0; pointer-events: none; transition: .25s; }
+      .main-nav a:not(.btn) { padding: 14px 4px; border-bottom: 1px solid var(--line); font-size: 17px; }
+      .main-nav .nav-cta { margin-top: 18px; }
+      :global(body.menu-open) .main-nav { transform: none; opacity: 1; pointer-events: auto; }
+      :global(body.menu-open) .menu-btn span:first-child { transform: translateY(4px) rotate(45deg); }
+      :global(body.menu-open) .menu-btn span:last-child { transform: translateY(-4px) rotate(-45deg); }
+      .brand-text small { display: none; }
+    }
+    .site-footer { background: var(--navy); color: #c6cfdf; padding-top: 72px; margin-top: 0; }
+    .site-footer a { color: #e7ecf5; text-decoration: none; }
+    .site-footer a:hover { color: var(--sand); }
+    .foot-grid { display: grid; grid-template-columns: 1.4fr 1fr 1fr 1fr; gap: 40px; padding-bottom: 48px; border-bottom: 1px solid rgba(255,255,255,.1); }
+    .foot-grid h3 { color: var(--ivory); font-size: 18px; margin-bottom: 14px; }
+    .foot-grid ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+    .foot-grid p { font-size: 15px; margin-bottom: 6px; }
+    .foot-about { display: flex; flex-direction: column; gap: 12px; }
+    .foot-about strong { color: var(--ivory); font-family: var(--f-head); font-size: 22px; }
+    .foot-social { display: flex; gap: 18px; }
+    .foot-phone a { font-weight: 700; color: var(--sand) !important; font-size: 18px; }
+    .foot-base { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; padding-block: 24px 96px; font-size: 14px; }
+    @media (max-width: 900px) { .foot-grid { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 560px) { .foot-grid { grid-template-columns: 1fr; } }
+    .mobile-bar { display: none; }
+    @media (max-width: 760px) {
+      .mobile-bar { display: grid; grid-template-columns: 1fr 1fr 1.3fr; gap: 8px; position: fixed; inset: auto 0 0 0; z-index: 60; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); background: rgba(252,250,246,.97); border-top: 1px solid var(--line); backdrop-filter: blur(10px); }
+      .mobile-bar .btn { padding-inline: 10px; }
+    }
+    @media (min-width: 761px) { .foot-base { padding-bottom: 24px; } }
+  </style>
+</body>
+</html>

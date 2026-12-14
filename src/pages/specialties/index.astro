@@ -1,0 +1,33 @@
+---
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import Icon from '../../components/Icon.astro';
+import { specialties, groups } from '../../data/specialties';
+import { doctor } from '../../data/site';
+import { u } from '../../lib/url';
+const order = ['children', 'joints', 'sports', 'fractures'] as const;
+---
+<Base title={`التخصصات | ${doctor.fullName}`} description="عظام الأطفال والتشوهات الخلقية، الشلل الدماغي، خشونة الركبة وتغيير المفاصل، الرباط الصليبي وإصابات الملاعب، والكسور المتأخرة الالتئام.">
+  <PageHero title="مجالات التخصص" eyebrow="التخصصات" lead="اختر المجال الأقرب لمشكلتك، وستجد صفحة تشرح الأعراض ومتى تزور الطبيب وخيارات العلاج." crumbs={[{ label: 'التخصصات' }]} />
+  {order.map((g, gi) => (
+    <section class:list={['section', { 'section--ivory': gi % 2 === 1 }]} id={g}>
+      <div class="container">
+        <div class="section-head" data-reveal>
+          <div>
+            <span class="icon-badge"><Icon name={groups[g].icon} /></span>
+            <h2 class="h-section">{groups[g].name}</h2>
+          </div>
+        </div>
+        <div class="grid grid--3">
+          {specialties.filter((s) => s.group === g).map((s) => (
+            <a class="card" href={u(`/specialties/${s.slug}/`)} data-reveal>
+              <h3 class="h-card">{s.name}</h3>
+              <p>{s.short}</p>
+              <span class="more">التفاصيل ←</span>
+            </a>
+          ))}
+        </div>
+      </div>
+    </section>
+  ))}
+</Base>

@@ -1,0 +1,14 @@
+---
+import Base from '../layouts/Base.astro';
+import { u } from '../lib/url';
+---
+<Base title="الصفحة غير موجودة" description="الصفحة المطلوبة غير موجودة." noindex>
+  <section class="section"><div class="container" style="display:flex;flex-direction:column;align-items:center;gap:20px;text-align:center;min-height:40vh;justify-content:center">
+    <h1 class="h-display">الصفحة غير موجودة</h1>
+    <p class="lead">ربما تم نقل الصفحة أو تغيير رابطها.</p>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center">
+      <a href={u('/')} class="btn btn--primary">الصفحة الرئيسية</a>
+      <a href={u('/book/')} class="btn btn--ghost">احجز موعدك</a>
+    </div>
+  </div></section>
+</Base>

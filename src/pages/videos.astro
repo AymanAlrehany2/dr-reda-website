@@ -1,0 +1,56 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import VideoCard from '../components/VideoCard.astro';
+import videos from '../data/videos.json';
+import { doctor } from '../data/site';
+const seriesOrder = ['الشلل الدماغي', 'القدم المخلبية', 'تقوس الساقين'];
+const podcast = videos.filter((v) => v.cat === 'podcast').sort((a, b) => seriesOrder.indexOf(a.series!) - seriesOrder.indexOf(b.series!) || (a.episode ?? 0) - (b.episode ?? 0));
+const studio = videos.filter((v) => v.cat === 'studio').sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
+const cases = videos.filter((v) => v.cat === 'case');
+const phone = videos.filter((v) => v.cat === 'phone');
+---
+<Base title={`الفيديوهات والبودكاست | ${doctor.fullName}`} description="مكتبة فيديوهات أ.د. رضا الهميمي: بودكاست عن الشلل الدماغي والقدم المخلبية وتقوس الساقين، وفيديوهات الاستوديو، وحالات حقيقية من العيادة، وإجابات أسئلة المرضى.">
+  <PageHero title="الفيديوهات والبودكاست" eyebrow={`${videos.length} فيديو`} lead="بودكاست وفيديوهات مصورة في الاستوديو وحالات حقيقية من العيادة، يشرح فيها الدكتور كل حالة ببساطة ويجيب عن أسئلة المرضى." crumbs={[{ label: 'الفيديوهات' }]}>
+    <nav class="tabs" aria-label="أقسام الفيديوهات">
+      <a href="#podcast">البودكاست</a>
+      <a href="#studio">فيديوهات الاستوديو</a>
+      <a href="#cases">حالات حقيقية</a>
+      <a href="#questions">أسئلة المرضى</a>
+    </nav>
+  </PageHero>
+
+  <section class="section" id="podcast">
+    <div class="container">
+      <div class="section-head"><div><span class="eyebrow">البودكاست</span><h2 class="h-section">بودكاست أ.د. رضا الهميمي</h2><p class="lead">حلقات حوارية كاملة عن الشلل الدماغي والقدم المخلبية وتقوس الساقين عند الأطفال.</p></div></div>
+      <div class="vgrid">{podcast.map((v) => <VideoCard v={v} />)}</div>
+    </div>
+  </section>
+
+  <section class="section section--ivory" id="studio">
+    <div class="container">
+      <div class="section-head"><div><span class="eyebrow">من الاستوديو</span><h2 class="h-section">الدكتور يشرح</h2><p class="lead">فيديوهات قصيرة عن أكثر الحالات والأسئلة شيوعًا: من عظام الأطفال إلى المفاصل وإصابات الملاعب.</p></div></div>
+      <div class="vgrid">{studio.map((v) => <VideoCard v={v} />)}</div>
+    </div>
+  </section>
+
+  <section class="section" id="cases">
+    <div class="container">
+      <div class="section-head"><div><span class="eyebrow">من العيادة</span><h2 class="h-section">حالات حقيقية</h2><p class="lead">حالات عالجها الدكتور، من التشخيص حتى النتيجة.</p></div></div>
+      <div class="vgrid">{cases.map((v) => <VideoCard v={v} />)}</div>
+    </div>
+  </section>
+
+  <section class="section section--ivory" id="questions">
+    <div class="container">
+      <div class="section-head"><div><span class="eyebrow">أسئلة المرضى</span><h2 class="h-section">إجابات سريعة من الدكتور</h2><p class="lead">نصائح وإجابات يومية على أسئلة يرسلها المرضى ومتابعو الصفحة.</p></div></div>
+      <div class="vgrid">{phone.map((v) => <VideoCard v={v} />)}</div>
+    </div>
+  </section>
+</Base>
+<style>
+  .tabs { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+  .tabs a { padding: 10px 18px; border-radius: 999px; border: 1px solid var(--line); background: var(--white); text-decoration: none; color: var(--navy); font-weight: 600; font-size: 15px; }
+  .vgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 24px 18px; }
+  @media (max-width: 560px) { .vgrid { grid-template-columns: 1fr 1fr; gap: 20px 12px; } }
+</style>

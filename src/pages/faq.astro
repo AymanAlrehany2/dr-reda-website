@@ -1,0 +1,35 @@
+---
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import { doctor } from '../data/site';
+import { specialties } from '../data/specialties';
+import { u } from '../lib/url';
+const general = [
+  { q: 'هل أحتاج إلى حجز مسبق؟', a: 'يُفضل الحجز المسبق من الموقع أو بالتليفون لضمان موعدك، ويتواصل معك فريق العيادة لتأكيده.' },
+  { q: 'ما الفرق بين الكشف والاستشارة؟', a: 'الكشف هو الزيارة الأولى لحالة جديدة، والاستشارة هي زيارة المتابعة لنفس الحالة خلال المدة التي تحددها العيادة.' },
+  { q: 'ماذا أحضر معي في الزيارة الأولى؟', a: 'أي أشعة أو رنين سابق، والتحاليل والتقارير الطبية، وقائمة الأدوية التي تتناولها.' },
+  { q: 'هل يمكن إرسال الأشعة قبل الحضور من خارج مصر؟', a: 'نعم، يمكن إرسال الأشعة والتقارير مسبقًا للاطلاع عليها وتحديد موعد مناسب لحضورك.' },
+];
+const groupsQ = [
+  { title: 'الحجز والزيارة', items: general },
+  { title: 'عظام الأطفال', items: specialties.filter((s) => s.group === 'children').flatMap((s) => s.faq) },
+  { title: 'المفاصل', items: specialties.filter((s) => s.group === 'joints').flatMap((s) => s.faq) },
+  { title: 'الإصابات والكسور', items: specialties.filter((s) => s.group === 'sports' || s.group === 'fractures').flatMap((s) => s.faq) },
+];
+const schema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: groupsQ.flatMap((g) => g.items).map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) };
+---
+<Base title={`الأسئلة الشائعة | ${doctor.fullName}`} description="إجابات عن أكثر الأسئلة شيوعًا: الحجز، عظام الأطفال، الشلل الدماغي، تغيير المفاصل، والرباط الصليبي." schema={schema}>
+  <PageHero title="الأسئلة الشائعة" eyebrow="إجابات سريعة" lead="أكثر الأسئلة التي يطرحها المرضى وأهاليهم، مقسمة حسب الموضوع." crumbs={[{ label: 'الأسئلة الشائعة' }]} />
+  <section class="section">
+    <div class="container qa">
+      {groupsQ.map((g) => (
+        <div class="block">
+          <h2 class="h-section">{g.title}</h2>
+          <div class="faq">{g.items.map((f) => (<details><summary>{f.q}</summary><p>{f.a}</p></details>))}</div>
+        </div>
+      ))}
+      <p>لم تجد سؤالك؟ <a href={u('/book/')}>احجز كشفك</a> أو اتصل بالعيادة.</p>
+    </div>
+  </section>
+</Base>
+<style>.qa { display: grid; gap: 56px; max-width: 860px; } .block { display: grid; gap: 20px; }</style>
