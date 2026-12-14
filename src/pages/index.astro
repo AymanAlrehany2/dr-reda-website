@@ -39,12 +39,12 @@ const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEn
       </div>
       <div class="hero-credbox">
         <ul class="hero-creds" data-reveal>
-          <li>استشاري جراحة المناظير والطب الرياضي</li>
-          <li>زمالة كلية الجراحين الملكية بإدنبرة</li>
-          <li>زمالة كلية الجراحين الأيرلندية</li>
-          <li>ماجستير جراحة العظام، جامعة عين شمس</li>
-          <li>مستشار العظام بالقوات المسلحة</li>
-          <li>مدير المجمع الطبي للقوات المسلحة بالجلاء سابقًا</li>
+          <li><span class="cl">استشاري جراحة المناظير والطب الرياضي</span><span class="cs">المناظير والطب الرياضي</span></li>
+          <li><span class="cl">زمالة كلية الجراحين الملكية بإدنبرة</span><span class="cs">زمالة الجراحين الملكية بإدنبرة</span></li>
+          <li><span class="cl">زمالة كلية الجراحين الأيرلندية</span><span class="cs">زمالة الجراحين بأيرلندا</span></li>
+          <li><span class="cl">ماجستير جراحة العظام، جامعة عين شمس</span><span class="cs">ماجستير العظام، عين شمس</span></li>
+          <li><span class="cl">مستشار العظام بالقوات المسلحة</span><span class="cs">مستشار عظام القوات المسلحة</span></li>
+          <li><span class="cl">مدير المجمع الطبي للقوات المسلحة بالجلاء سابقًا</span><span class="cs">مدير مجمع الجلاء الطبي سابقًا</span></li>
         </ul>
       </div>
       <div class="hero-rest">
@@ -286,6 +286,7 @@ const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEn
   .hero-role { font: 600 clamp(19px, 2vw, 26px)/1.6 var(--f-head); color: var(--wood-dark); }
   .hero-creds { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 22px; }
   .hero-creds li { position: relative; padding-inline-start: 22px; font-size: 15.5px; color: var(--ink); line-height: 1.6; }
+  .hero-creds .cs { display: none; }
   .hero-creds li::before { content: ''; position: absolute; inset-inline-start: 0; top: 9px; width: 10px; height: 10px; border-radius: 50%; background: var(--wood); box-shadow: 0 0 0 4px rgba(168,115,63,.15); }
   .hero-ctas { display: flex; flex-wrap: wrap; gap: 12px; }
   .hero-proof { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; font-size: 15px; color: var(--muted); padding-top: 16px; border-top: 1px solid var(--line); }
@@ -301,7 +302,7 @@ const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEn
   .fc-1 { inset-inline-start: -36px; top: 22%; }
   .fc-2 { inset-inline-end: -28px; bottom: 12%; }
   @media (max-width: 900px) {
-    .hero { padding-top: 24px; padding-bottom: 40px; }
+    .hero { padding-top: 24px; padding-bottom: 8px; }
     .hero-grid { grid-template-columns: minmax(0, 1fr) 42%; grid-template-areas: "head media" "creds media" "rest rest"; column-gap: 14px; row-gap: 16px; align-items: center; }
     .hero-head { gap: 10px; }
     .hero-grid { align-items: stretch; }
@@ -311,12 +312,14 @@ const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEn
     .float-card { display: none; }
     }
   @media (max-width: 560px) {
-    .hero-name { font-size: 31px; }
-    .hero-role { font-size: 16px; line-height: 1.6; }
+    .hero-name { font-size: clamp(22px, 7.2vw, 30px); white-space: nowrap; }
+    .hero-creds .cl { display: none; }
+    .hero-creds .cs { display: inline; }
+    .hero-role { font-size: 14.5px; line-height: 1.65; }
     .hero-head .eyebrow { font-size: 12.5px; }
     .hero-head .eyebrow::before { width: 16px; }
     .hero-creds { grid-template-columns: 1fr; gap: 8px; }
-    .hero-creds li { font-size: 13.5px; line-height: 1.55; padding-inline-start: 16px; }
+    .hero-creds li { font-size: 13.5px; line-height: 1.5; padding-inline-start: 14px; white-space: nowrap; }
     .hero-creds li::before { width: 7px; height: 7px; top: 8px; box-shadow: none; }
     .hero-ctas { justify-content: center; flex-wrap: nowrap; gap: 10px; }
     .hero-ctas .btn { flex: 1 1 0; padding-inline: 12px; font-size: 15px; min-width: 0; }
@@ -376,4 +379,9 @@ const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEn
   .faq-wrap { display: grid; grid-template-columns: .8fr 1.2fr; gap: clamp(32px, 5vw, 64px); }
   .faq-wrap > div:first-child { display: flex; flex-direction: column; gap: 16px; align-items: flex-start; }
   @media (max-width: 900px) { .faq-wrap { grid-template-columns: 1fr; } }
+  @media (max-width: 380px) {
+    .hero-role { font-size: 13.5px; }
+    .hero-creds li { font-size: 12.5px; }
+    .hero-ctas .btn { font-size: 13.5px; white-space: nowrap; padding-inline: 8px; }
+  }
 </style>
