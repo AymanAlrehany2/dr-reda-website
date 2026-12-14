@@ -14,19 +14,44 @@ const { p } = Astro.props;
 const { Content } = await render(p);
 const spec = p.data.specialty ? getSpecialty(p.data.specialty) : undefined;
 const fmt = new Intl.DateTimeFormat('ar-EG', { day: 'numeric', month: 'long', year: 'numeric' });
-const schema = {
-  '@context': 'https://schema.org', '@type': 'MedicalWebPage', headline: p.data.title, description: p.data.description,
-  datePublished: p.data.date.toISOString(), lastReviewed: (p.data.reviewed ?? p.data.date).toISOString(),
-  reviewedBy: { '@type': 'Physician', name: doctor.fullName }, author: { '@type': 'Physician', name: doctor.fullName },
-};
+const siteUrl = new URL(u('/'), Astro.site).href;
+const pageUrl = new URL(u(`/blog/${p.id}/`), Astro.site).href;
+const reviewed = (p.data.reviewed ?? p.data.date).toISOString();
+const schema = [
+  {
+    '@context': 'https://schema.org', '@type': ['MedicalWebPage', 'BlogPosting'], headline: p.data.title, description: p.data.description,
+    url: pageUrl, mainEntityOfPage: pageUrl, image: new URL(u('/images/og-default.jpg'), Astro.site).href,
+    datePublished: p.data.date.toISOString(), dateModified: reviewed, lastReviewed: reviewed, inLanguage: 'ar',
+    author: { '@id': `${siteUrl}#physician` }, reviewedBy: { '@id': `${siteUrl}#physician` },
+    publisher: { '@type': 'Organization', name: doctor.fullName, logo: { '@type': 'ImageObject', url: new URL(u('/apple-touch-icon.png'), Astro.site).href } },
+  },
+  {
+    '@context': 'https://schema.org', '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'الرئيسية', item: siteUrl },
+      { '@type': 'ListItem', position: 2, name: 'المقالات', item: new URL(u('/blog/'), Astro.site).href },
+      { '@type': 'ListItem', position: 3, name: p.data.title },
+    ],
+  },
+];
 ---
-<Base title={`${p.data.title} | ${doctor.fullName}`} description={p.data.description} schema={schema} ogType="article">
-  <PageHero title={p.data.title} eyebrow={p.data.category} crumbs={[{ href: '/blog/', label: 'المقالات' }, { label: p.data.category }]}>
+<Base title={`${p.data.title} | د. رضا الهميمي`} description={p.data.description} schema={schema} ogType="article">
+  <PageHero title={p.data.title} eyebrow={p.data.category} crumbs={[{ href: '/blog/', label: 'المقالات' }, { label: p.data.title }]}>
     <p class="meta">راجع هذا المقال {doctor.fullName} · {fmt.format(p.data.reviewed ?? p.data.date)}</p>
   </PageHero>
   <section class="section">
     <div class="container art">
-      <article class="prose"><Content /></article>
+      <article class="prose">
+        <Content />
+        <div class="author">
+          <img src={u('/images/dr-reda-avatar.webp')} alt={doctor.fullName} width="64" height="64" loading="lazy" />
+          <div>
+            <strong>راجع المقال طبيًا: <a href={u('/about/')}>{doctor.fullName}</a></strong>
+            <small>{doctor.role}. زمالة كلية الجراحين الملكية بإدنبرة، وزمالة كلية الجراحين الأيرلندية.</small>
+            <small>آخر مراجعة: {fmt.format(p.data.reviewed ?? p.data.date)}</small>
+          </div>
+        </div>
+      </article>
       <aside class="box">
         <strong>تحتاج تقييمًا لحالتك؟</strong>
         <p>احجز كشفك مع {doctor.fullName} في مدينة نصر أو التجمع الخامس.</p>
@@ -43,6 +68,11 @@ const schema = {
   .box { position: sticky; top: 104px; display: grid; gap: 12px; background: var(--ivory); border-radius: var(--radius-lg); padding: 28px; }
   .box strong { font: 700 20px var(--f-head); }
   .box p { color: var(--muted); font-size: 15.5px; }
+  .author { display: flex; gap: 16px; align-items: flex-start; padding: 20px; margin-top: 32px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper); }
+  .author img { width: 64px; height: 64px; border-radius: 50%; border: 2px solid var(--sand); flex: none; }
+  .author div { display: grid; gap: 4px; }
+  .author strong { font-size: 16px; }
+  .author small { color: var(--muted); font-size: 14px; line-height: 1.6; }
   .link { font-weight: 600; text-decoration: none; font-size: 15px; }
   @media (max-width: 960px) { .art { grid-template-columns: 1fr; } .box { position: static; } }
 </style>

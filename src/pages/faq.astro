@@ -12,11 +12,11 @@ const general = [
 ];
 const groupsQ = [
   { title: 'الحجز والزيارة', items: general },
-  { title: 'عظام الأطفال', items: specialties.filter((s) => s.group === 'children').flatMap((s) => s.faq) },
-  { title: 'المفاصل', items: specialties.filter((s) => s.group === 'joints').flatMap((s) => s.faq) },
-  { title: 'الإصابات والكسور', items: specialties.filter((s) => s.group === 'sports' || s.group === 'fractures').flatMap((s) => s.faq) },
+  { title: 'عظام الأطفال', items: specialties.filter((s) => s.group === 'children').map((s) => s.faq[0]) },
+  { title: 'المفاصل', items: specialties.filter((s) => s.group === 'joints').map((s) => s.faq[0]) },
+  { title: 'الإصابات والكسور', items: specialties.filter((s) => s.group === 'sports' || s.group === 'fractures').map((s) => s.faq[0]) },
 ];
-const schema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: groupsQ.flatMap((g) => g.items).map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) };
+const schema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: general.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) };
 ---
 <Base title={`الأسئلة الشائعة | ${doctor.fullName}`} description="إجابات عن أكثر الأسئلة شيوعًا: الحجز، عظام الأطفال، الشلل الدماغي، تغيير المفاصل، والرباط الصليبي." schema={schema}>
   <PageHero title="الأسئلة الشائعة" eyebrow="إجابات سريعة" lead="أكثر الأسئلة التي يطرحها المرضى وأهاليهم، مقسمة حسب الموضوع." crumbs={[{ label: 'الأسئلة الشائعة' }]} />

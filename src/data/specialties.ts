@@ -15,6 +15,11 @@ export type Specialty = {
   recovery: string;
   faq: { q: string; a: string }[];
   cases?: string[];
+  title?: string;
+  description?: string;
+  keyword?: string;
+  sections?: { h: string; p: string[] }[];
+  reviewed?: string;
 };
 
 export const groups = {
@@ -24,7 +29,9 @@ export const groups = {
   fractures: { name: 'الكسور والأكياس العظمية', icon: 'bone' },
 } as const;
 
-export const specialties: Specialty[] = [
+import written from './specialty-content.json';
+
+const draft: Specialty[] = [
   {
     slug: 'pediatric-orthopedics',
     group: 'children',
@@ -301,5 +308,8 @@ export const specialties: Specialty[] = [
     cases: ['bone-cyst-femur', 'bone-cysts-12'],
   },
 ];
+
+// Writer copy (specialty-content.json) overrides the draft fields, slug by slug.
+export const specialties: Specialty[] = draft.map((d) => ({ ...d, ...((written as Record<string, Partial<Specialty>>)[d.slug] ?? {}), slug: d.slug, group: d.group, cases: d.cases }));
 
 export const getSpecialty = (slug: string) => specialties.find((s) => s.slug === slug);

@@ -22,20 +22,17 @@ const faqs = [
   { q: 'هل السن يمنع عملية تغيير المفصل؟', a: 'السن وحده لا يمنع العملية؛ الأهم هو الحالة الصحية العامة ومدى تأثير الخشونة على حياتك اليومية.' },
   { q: 'هل يمكن إرسال الأشعة قبل الحضور من خارج مصر؟', a: 'نعم، يمكن إرسال الأشعة والتقارير مسبقًا للاطلاع عليها وتحديد موعد مناسب لحضورك.' },
 ];
-const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) };
 ---
 <Base
   title={`${doctor.fullName} | استشاري جراحة العظام وعظام الأطفال في القاهرة`}
   description="أ.د. رضا الهميمي، استشاري جراحة العظام وعظام الأطفال والتشوهات الخلقية، زمالة كلية الجراحين الملكية بإدنبرة. احجز كشفك في مدينة نصر أو التجمع الخامس."
-  schema={faqSchema}
 >
   <!-- Hero -->
   <section class="hero">
     <div class="container hero-grid">
       <div class="hero-head">
         <span class="eyebrow">أستاذ دكتور · جراحة العظام</span>
-        <h1 class="hero-name">{doctor.fullName}</h1>
-        <p class="hero-role">استشاري جراحة العظام وعظام الأطفال والتشوهات الخلقية</p>
+        <h1 class="hero-h1"><span class="hero-name">{doctor.fullName}</span><span class="hero-role">استشاري جراحة العظام وعظام الأطفال والتشوهات الخلقية</span></h1>
       </div>
       <div class="hero-credbox">
         <ul class="hero-creds">
@@ -282,6 +279,8 @@ const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEn
   .hero-head { grid-area: head; display: flex; flex-direction: column; gap: 16px; }
   .hero-rest { grid-area: rest; display: flex; flex-direction: column; gap: 20px; align-self: start; }
   .hero-media { grid-area: media; align-self: center; }
+  .hero-h1 { display: flex; flex-direction: column; gap: 14px; margin: 0; }
+  .hero-h1 > span { display: block; }
   .hero-name { font-size: clamp(40px, 6.2vw, 76px); line-height: 1.15; color: var(--navy); }
   .hero-role { font: 600 clamp(19px, 2vw, 26px)/1.6 var(--f-head); color: var(--wood-dark); }
   .hero-creds { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 22px; }
@@ -305,6 +304,7 @@ const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEn
     .hero { padding-top: 24px; padding-bottom: 8px; }
     .hero-grid { grid-template-columns: minmax(0, 1fr) 42%; grid-template-areas: "head media" "creds media" "rest rest"; column-gap: 14px; row-gap: 16px; align-items: center; }
     .hero-head { gap: 10px; }
+    .hero-h1 { gap: 10px; }
     .hero-grid { align-items: stretch; }
     .hero-media { width: 100%; align-self: stretch; position: relative; min-height: 220px; }
     .arch { position: absolute; inset: 0; aspect-ratio: auto; border-radius: 120px 120px 16px 16px; }

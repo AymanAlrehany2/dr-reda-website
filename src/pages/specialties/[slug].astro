@@ -16,12 +16,30 @@ const { s } = Astro.props as { s: Specialty };
 const relatedCases = (s.cases ?? []).map(getCase).filter(Boolean);
 const posts = (await getCollection('blog', ({ data }) => !data.draft && data.specialty === s.slug));
 const siblings = specialties.filter((x) => x.group === s.group && x.slug !== s.slug);
+const siteUrl = new URL(u('/'), Astro.site).href;
+const pageUrl = new URL(u(`/specialties/${s.slug}/`), Astro.site).href;
+const isProcedure = ['knee-replacement', 'hip-replacement'].includes(s.slug);
+const reviewed = s.reviewed ?? '2026-12-14';
+const reviewedText = new Date(reviewed).toLocaleDateString('ar-EG', { year: 'numeric', month: 'long', day: 'numeric' });
 const schema = [
-  { '@context': 'https://schema.org', '@type': 'MedicalWebPage', name: s.h1, about: { '@type': 'MedicalCondition', name: s.name }, reviewedBy: { '@type': 'Physician', name: doctor.fullName } },
+  {
+    '@context': 'https://schema.org', '@type': 'MedicalWebPage', name: s.h1, url: pageUrl, lastReviewed: reviewed,
+    audience: { '@type': 'MedicalAudience', audienceType: 'Patient' },
+    about: { '@type': isProcedure ? 'MedicalProcedure' : 'MedicalCondition', name: s.name },
+    reviewedBy: { '@id': `${siteUrl}#physician` }, author: { '@id': `${siteUrl}#physician` },
+  },
+  {
+    '@context': 'https://schema.org', '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'الرئيسية', item: siteUrl },
+      { '@type': 'ListItem', position: 2, name: 'التخصصات', item: new URL(u('/specialties/'), Astro.site).href },
+      { '@type': 'ListItem', position: 3, name: s.name },
+    ],
+  },
   { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: s.faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
 ];
 ---
-<Base title={`${s.h1} | ${doctor.fullName}`} description={`${s.short} ${doctor.fullName}، استشاري جراحة العظام في مدينة نصر والتجمع الخامس.`} schema={schema}>
+<Base title={s.title ?? `${s.h1} | ${doctor.fullName}`} description={s.description ?? `${s.short} ${doctor.fullName}، استشاري جراحة العظام في مدينة نصر والتجمع الخامس.`} schema={schema}>
   <PageHero title={s.h1} eyebrow={groups[s.group].name} lead={s.intro} crumbs={[{ href: '/specialties/', label: 'التخصصات' }, { label: s.name }]}>
     <div class="hero-ctas"><a href={u('/book/')} class="btn btn--primary"><Icon name="calendar" size={18} /> احجز كشفك</a></div>
   </PageHero>
@@ -45,12 +63,22 @@ const schema = [
           ))}
         </div>
 
+        {(s.sections ?? []).map((sec) => (<><h2>{sec.h}</h2>{sec.p.map((x) => <p>{x}</p>)}</>))}
+
         <h2>التعافي والمتابعة</h2>
         <p>{s.recovery}</p>
 
         <h2>أسئلة شائعة</h2>
         <div class="faq">{s.faq.map((f) => (<details><summary>{f.q}</summary><p>{f.a}</p></details>))}</div>
 
+        <div class="author">
+          <img src={u('/images/dr-reda-avatar.webp')} alt={doctor.fullName} width="64" height="64" loading="lazy" />
+          <div>
+            <strong>راجع المحتوى طبيًا: <a href={u('/about/')}>{doctor.fullName}</a></strong>
+            <small>{doctor.role}. زمالة كلية الجراحين الملكية بإدنبرة، وزمالة كلية الجراحين الأيرلندية.</small>
+            <small>آخر مراجعة: <time datetime={reviewed}>{reviewedText}</time></small>
+          </div>
+        </div>
         <p class="disclaimer">المعلومات في هذه الصفحة للتوعية ولا تغني عن الكشف. خطة العلاج تختلف من مريض لآخر.</p>
       </article>
 
@@ -111,6 +139,11 @@ const schema = [
   .treat-item .n { flex: none; width: 40px; height: 40px; border-radius: 50%; background: var(--navy); color: var(--sand); display: grid; place-items: center; font: 700 18px var(--f-head); }
   .treat-item h3 { margin: 0 0 4px; font-size: 19px; }
   .treat-item p { margin: 0; color: var(--muted); }
+  .author { display: flex; gap: 16px; align-items: flex-start; padding: 20px; margin-top: 32px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper); }
+  .author img { width: 64px; height: 64px; border-radius: 50%; border: 2px solid var(--sand); flex: none; }
+  .author div { display: grid; gap: 4px; }
+  .author strong { font-size: 16px; }
+  .author small { color: var(--muted); font-size: 14px; line-height: 1.6; }
   .side { position: sticky; top: 104px; display: grid; gap: 20px; }
   .side-card { background: var(--white); border: 1px solid var(--line); border-radius: var(--radius-lg); overflow: hidden; display: grid; gap: 14px; padding-bottom: 22px; }
   .side-card img { aspect-ratio: 1 / 1; object-fit: cover; object-position: center 15%; width: 100%; }
