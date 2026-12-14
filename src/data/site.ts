@@ -26,7 +26,7 @@ export const doctor = {
     facebook: 'https://www.facebook.com/704474707083387',
     instagram: 'https://www.instagram.com/dr.redaelhememy',
     youtube: 'https://www.youtube.com/@DrRedaElhemimy',
-    tiktok: 'https://www.tiktok.com/@dr.redaelhememy',
+    tiktok: 'https://www.tiktok.com/@dr.reda.elhememy',
   },
 };
 
