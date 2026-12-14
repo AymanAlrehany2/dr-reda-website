@@ -20,7 +20,7 @@ const schema = {
   reviewedBy: { '@type': 'Physician', name: doctor.fullName }, author: { '@type': 'Physician', name: doctor.fullName },
 };
 ---
-<Base title={`${p.data.title} | ${doctor.fullName}`} description={p.data.description} schema={schema}>
+<Base title={`${p.data.title} | ${doctor.fullName}`} description={p.data.description} schema={schema} ogType="article">
   <PageHero title={p.data.title} eyebrow={p.data.category} crumbs={[{ href: '/blog/', label: 'المقالات' }, { label: p.data.category }]}>
     <p class="meta">راجع هذا المقال {doctor.fullName} · {fmt.format(p.data.reviewed ?? p.data.date)}</p>
   </PageHero>

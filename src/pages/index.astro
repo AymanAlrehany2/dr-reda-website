@@ -33,12 +33,12 @@ const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEn
   <section class="hero">
     <div class="container hero-grid">
       <div class="hero-head">
-        <span class="eyebrow" data-reveal>أستاذ دكتور · جراحة العظام</span>
-        <h1 class="hero-name" data-reveal>{doctor.fullName}</h1>
-        <p class="hero-role" data-reveal>استشاري جراحة العظام وعظام الأطفال والتشوهات الخلقية</p>
+        <span class="eyebrow">أستاذ دكتور · جراحة العظام</span>
+        <h1 class="hero-name">{doctor.fullName}</h1>
+        <p class="hero-role">استشاري جراحة العظام وعظام الأطفال والتشوهات الخلقية</p>
       </div>
       <div class="hero-credbox">
-        <ul class="hero-creds" data-reveal>
+        <ul class="hero-creds">
           <li><span class="cl">استشاري جراحة المناظير والطب الرياضي</span><span class="cs">المناظير والطب الرياضي</span></li>
           <li><span class="cl">زمالة كلية الجراحين الملكية بإدنبرة</span><span class="cs">زمالة الجراحين الملكية بإدنبرة</span></li>
           <li><span class="cl">زمالة كلية الجراحين الأيرلندية</span><span class="cs">زمالة الجراحين بأيرلندا</span></li>
@@ -49,18 +49,18 @@ const faqSchema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEn
       </div>
       <div class="hero-rest">
 
-        <div class="hero-ctas" data-reveal>
+        <div class="hero-ctas">
           <a href={u('/book/')} class="btn btn--primary"><Icon name="calendar" size={18} /> احجز كشفك أونلاين</a>
           <a href={u('/about/')} class="btn btn--ghost">تعرّف على الدكتور</a>
         </div>
-        <div class="hero-proof" data-reveal>
+        <div class="hero-proof">
           <div class="stars" aria-hidden="true">{[1,2,3,4,5].map(() => <Icon name="star" size={16} />)}</div>
           <span><strong>{doctor.rating.value}</strong> من 5 · {doctor.rating.count} تقييمًا من المرضى على {doctor.rating.source}</span>
         </div>
       </div>
-      <div class="hero-media" data-reveal>
+      <div class="hero-media">
         <div class="arch">
-          <img src={u('/images/dr-reda-standing-pocket-1200.webp')} alt={doctor.fullName} width="833" height="1224" fetchpriority="high" />
+          <img src={u('/images/dr-reda-standing-pocket-1200.webp')} srcset={`${u('/images/dr-reda-standing-pocket-600.webp')} 600w, ${u('/images/dr-reda-standing-pocket-1200.webp')} 833w`} sizes="(max-width: 760px) 45vw, 440px" alt={doctor.fullName} width="833" height="1224" fetchpriority="high" />
         </div>
         <div class="float-card fc-1">
           <Icon name="shield" size={22} />

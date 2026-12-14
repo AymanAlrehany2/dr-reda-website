@@ -1,8 +1,9 @@
 ---
 // Booking form: sends the reservation straight to the HMC system's online reservations.
 import { branches, bookingApi, dayNames, primaryPhone } from '../data/site';
-interface Props { dark?: boolean; }
-const { dark = false } = Astro.props;
+import { u } from '../lib/url';
+interface Props { dark?: boolean; branchId?: number; }
+const { dark = false, branchId } = Astro.props;
 const config = {
   api: bookingApi.url,
   doctorId: bookingApi.doctorId,
@@ -19,7 +20,7 @@ const config = {
     <div class="choices">
       {branches.map((b, i) => (
         <label class="choice">
-          <input type="radio" name="branch" value={b.id} checked={i === 0} />
+          <input type="radio" name="branch" value={b.id} checked={branchId ? b.id === branchId : i === 0} />
           <span><strong>{b.name}</strong><small>{b.hours}</small></span>
         </label>
       ))}
@@ -41,6 +42,7 @@ const config = {
 
   <p class="msg" data-msg role="status"></p>
   <button type="submit" class="btn btn--primary submit" data-submit>تأكيد الحجز</button>
+  <p class="consent">بإرسال الحجز توافق على <a href={u('/privacy/')}>سياسة الخصوصية</a>.</p>
   <p class="note">يصل حجزك مباشرة إلى العيادة، ويتواصل معك فريق الاستقبال لتأكيد الموعد والساعة.</p>
 </form>
 
@@ -127,6 +129,7 @@ const config = {
   .fields input { width: 100%; min-width: 0; font: 400 16px var(--f-body); padding: 14px 16px; border: 1.5px solid var(--line); border-radius: 14px; background: var(--paper); min-height: 52px; }
   .fields input:focus { border-color: var(--navy); outline: none; background: #fff; }
   .submit { width: 100%; min-height: 58px; font-size: 17px; }
+  .consent { font-size: 13px; color: var(--muted); text-align: center; margin: 0; }
   .submit:disabled { opacity: .7; cursor: progress; }
   .note { font-size: 14px; color: var(--muted); text-align: center; }
   .msg:empty { display: none; }

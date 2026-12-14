@@ -1,9 +1,9 @@
 ---
-import Base from '../layouts/Base.astro';
-import PageHero from '../components/PageHero.astro';
-import Icon from '../components/Icon.astro';
-import { doctor, branches, dayNames, primaryPhone } from '../data/site';
-import { u } from '../lib/url';
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import Icon from '../../components/Icon.astro';
+import { doctor, branches, dayNames, primaryPhone } from '../../data/site';
+import { u } from '../../lib/url';
 ---
 <Base title={`الفروع والمواعيد | ${doctor.fullName}`} description="عيادات أ.د. رضا الهميمي في 40 عباس العقاد بمدينة نصر، ومول CMC الطبي بالتجمع الخامس: العناوين والمواعيد وأرقام الحجز.">
   <PageHero title="الفروع والمواعيد" eyebrow="العيادات" lead="يستقبل الدكتور مرضاه في فرعين بالقاهرة. اختر الأقرب لك." crumbs={[{ label: 'الفروع' }]}>
@@ -13,13 +13,13 @@ import { u } from '../lib/url';
     <div class="container grid grid--2">
       {branches.map((b) => (
         <article class="card branch" data-reveal>
-          <h2 class="h-section">فرع {b.name}</h2>
+          <h2 class="h-section"><a href={u(`/clinics/${b.slug}/`)}>فرع {b.name}</a></h2>
           <p class="row"><Icon name="pin" /> <span>{b.address}</span></p>
           <p class="row"><Icon name="clock" /> <span>{b.days.map((d) => dayNames[d]).join('، ')} · {b.hours}</span></p>
           <p class="row"><Icon name="phone" /> <span>{b.phones.map((p, i) => <>{i > 0 && ' · '}<a href={`tel:${p}`} dir="ltr">{p}</a></>)}</span></p>
           <div class="acts">
             <a href={u('/book/')} class="btn btn--primary btn--sm">احجز في هذا الفرع</a>
-            <a href={b.map} target="_blank" rel="noopener" class="btn btn--ghost btn--sm">الاتجاهات على الخريطة</a>
+            <a href={u(`/clinics/${b.slug}/`)} class="btn btn--ghost btn--sm">صفحة الفرع والخريطة</a>
           </div>
         </article>
       ))}
@@ -31,5 +31,6 @@ import { u } from '../lib/url';
   .branch { gap: 18px; padding: 36px; }
   .row { display: flex; gap: 12px; align-items: flex-start; color: var(--ink) !important; font-size: 17px !important; }
   .row :global(svg) { color: var(--wood-dark); flex: none; margin-top: 4px; }
+  .branch h2 a { color: inherit; text-decoration: none; }
   .acts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
 </style>

@@ -7,7 +7,7 @@ const label = v.series ? `البودكاست · ${v.series} ${v.episode}` : v.ca
 ---
 <a class={`vcard${v.cat === 'case' ? ' is-case' : ''}`} href={v.url} target="_blank" rel="noopener" data-video={v.url}>
   <span class="vthumb">
-    <img src={u(v.thumb)} alt="" loading="lazy" width="270" height="480" />
+    <img src={u(v.thumb)} alt={v.title} loading="lazy" width="270" height="480" />
     <span class="vplay"><Icon name="play" size={18} /></span>
   </span>
   <span class="vmeta">
