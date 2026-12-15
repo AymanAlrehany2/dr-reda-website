@@ -11,6 +11,10 @@ Options -Indexes
   # The dashboard also opens from /dashboard
   RewriteRule ^dashboard/?$ /admin/ [L,R=302]
 
+  # Pictures uploaded from the dashboard live in the private content folder
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteRule ^uploads/(.+)$ cms/media.php?f=$1 [L,QSA]
+
   # Pages pass through the content filler so dashboard changes show at once.
   # Pictures, styles, scripts and the dashboard itself are served as files.
   RewriteCond %{REQUEST_URI} !^/(admin|_astro|images|uploads)/

@@ -326,9 +326,9 @@ switch ($action) {
       imagecopyresampled($r, $img, 0, 0, 0, 0, 1600, $nh, $w, $hgt);
       $img = $r; $w = 1600; $hgt = $nh;
     }
-    $dir = site_root() . '/uploads';
-    if (!is_dir($dir)) mkdir($dir, 0755, true);
-    if (!is_file("$dir/.htaccess")) file_put_contents("$dir/.htaccess", "Options -Indexes\n<FilesMatch \"\\.(?i:php\\d?|phtml|phar|cgi|pl|py|sh|html?|svg)$\">\n  Require all denied\n</FilesMatch>\n<IfModule mod_php.c>\n  php_flag engine off\n</IfModule>\n");
+    // Kept with the rest of the content, outside what a deploy replaces, and served by cms/media.php
+    $dir = data_dir() . '/uploads';
+    if (!is_dir($dir)) mkdir($dir, 0750, true);
     $sub = date('Y/m');
     if (!is_dir("$dir/$sub")) mkdir("$dir/$sub", 0755, true);
     $name = bin2hex(random_bytes(6));

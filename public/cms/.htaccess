@@ -2,7 +2,7 @@
 Options -Indexes
 <IfModule mod_authz_core.c>
   Require all denied
-  <Files "router.php">
+  <FilesMatch "^(router|media)\.php$">
     Require all granted
-  </Files>
+  </FilesMatch>
 </IfModule>
