@@ -11,5 +11,5 @@ export default defineConfig({
   base: process.env.BASE_PATH || '/',
   trailingSlash: 'ignore',
   build: { format: 'directory' },
-  integrations: [sitemap({ filter: (page) => !page.includes('/admin/') })],
+  integrations: [sitemap({ filter: (page) => !/\/(admin|dashboard|cms)\/|\/blog\/__post__\//.test(page) })],
 });

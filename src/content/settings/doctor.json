@@ -1,9 +1,6 @@
 {
   "site": {
-    "url": "https://drredaelhememy.com",
-    "cmsRepo": "aymanalrehany2/dr-reda-website",
-    "cmsBranch": "main",
-    "cmsAuthUrl": "https://cms-auth.medvosolutions.com"
+    "url": "https://drredaelhememy.com"
   },
   "doctor": {
     "name": "رضا الهميمي",

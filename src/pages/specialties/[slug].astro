@@ -8,13 +8,14 @@ import { getCase } from '../../data/cases';
 import { doctor, images, branchNames } from '../../data/site';
 import { getCollection } from 'astro:content';
 import { u } from '../../lib/url';
+import { tokenPost } from '../../lib/cms';
 
 export function getStaticPaths() {
   return specialties.map((s) => ({ params: { slug: s.slug }, props: { s } }));
 }
 const { s } = Astro.props as { s: Specialty };
 const relatedCases = (s.cases ?? []).map(getCase).filter(Boolean);
-const posts = (await getCollection('blog', ({ data }) => !data.draft && data.specialty === s.slug));
+const posts = (await getCollection('blog', ({ data }) => !data.draft && data.specialty === s.slug)).sort((a, b) => +b.data.date - +a.data.date);
 const siblings = specialties.filter((x) => x.group === s.group && x.slug !== s.slug);
 const siteUrl = new URL(u('/'), Astro.site).href;
 const pageUrl = new URL(u(`/specialties/${s.slug}/`), Astro.site).href;
@@ -110,16 +111,17 @@ const schema = [
     </section>
   )}
 
-  {posts.length > 0 && (
-    <section class="section">
-      <div class="container">
-        <div class="section-head"><div><span class="eyebrow">اقرأ أيضًا</span><h2 class="h-section">مقالات عن {s.name}</h2></div></div>
-        <div class="grid grid--3">{posts.map((p) => (
+  <section class="section" data-cms-section={`spec-${s.slug}`} hidden={posts.length === 0}>
+    <div class="container">
+      <div class="section-head"><div><span class="eyebrow">اقرأ أيضًا</span><h2 class="h-section">مقالات عن {s.name}</h2></div></div>
+      <div class="grid grid--3"><div data-cms-list={`spec-${s.slug}`} data-specialty={s.slug} style="display:contents">{posts.map((p: { id: string; data: { title: string; description: string } }) => (
           <a class="card" href={u(`/blog/${p.id}/`)}><h3 class="h-card">{p.data.title}</h3><p>{p.data.description}</p><span class="more">اقرأ المقال ←</span></a>
-        ))}</div>
-      </div>
-    </section>
-  )}
+        ))}</div></div>
+      <template data-cms-tpl={`spec-${s.slug}`}>{[tokenPost].map((p: { id: string; data: { title: string; description: string } }) => (
+          <a class="card" href={u(`/blog/${p.id}/`)}><h3 class="h-card">{p.data.title}</h3><p>{p.data.description}</p><span class="more">اقرأ المقال ←</span></a>
+        ))}</template>
+    </div>
+  </section>
 
   <section class="section section--navy cta">
     <div class="container cta-inner">

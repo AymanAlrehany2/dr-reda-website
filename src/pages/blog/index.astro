@@ -4,22 +4,35 @@ import PageHero from '../../components/PageHero.astro';
 import { getCollection } from 'astro:content';
 import { doctor, home } from '../../data/site';
 import { u } from '../../lib/url';
+import { tokenPost } from '../../lib/cms';
 const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort((a, b) => +b.data.date - +a.data.date);
 const fmt = new Intl.DateTimeFormat('ar-EG', { day: 'numeric', month: 'long', year: 'numeric' });
+const list = posts.map((p) => ({ ...p, dateText: fmt.format(p.data.date) }));
+type Card = { id: string; data: { title: string; description: string; category: string }; dateText: string };
 ---
 <Base title={`${home.blogTitle} | ${doctor.fullName}`} description={`مقالات طبية مبسطة يراجعها ${doctor.fullName}.`}>
   <PageHero title="المقالات" eyebrow="اقرأ قبل زيارتك" lead="معلومات مبسطة يراجعها الدكتور، تساعدك على فهم حالتك قبل الكشف." crumbs={[{ label: 'المقالات' }]} />
   <section class="section">
     <div class="container grid grid--3">
-      {posts.map((p) => (
+      <div data-cms-list="blog" style="display:contents">
+        {list.map((p: Card) => (
         <a class="card" href={u(`/blog/${p.id}/`)} data-reveal>
-          <span class="cat">{p.data.category} · {fmt.format(p.data.date)}</span>
+          <span class="cat">{p.data.category} · {p.dateText}</span>
           <h2 class="h-card">{p.data.title}</h2>
           <p>{p.data.description}</p>
           <span class="more">اقرأ المقال ←</span>
         </a>
       ))}
+      </div>
     </div>
+    <template data-cms-tpl="blog">{[tokenPost].map((p: Card) => (
+        <a class="card" href={u(`/blog/${p.id}/`)} data-reveal>
+          <span class="cat">{p.data.category} · {p.dateText}</span>
+          <h2 class="h-card">{p.data.title}</h2>
+          <p>{p.data.description}</p>
+          <span class="more">اقرأ المقال ←</span>
+        </a>
+      ))}</template>
   </section>
 </Base>
 <style>.cat { font-size: 13px; font-weight: 600; color: var(--wood-dark); }</style>

@@ -1,0 +1,10 @@
+---
+// Pattern for articles written in the site dashboard. The live site fills the
+// {{cms:...}} marks; this page itself is never linked or listed.
+import PostPage from '../../components/PostPage.astro';
+---
+<PostPage
+  slug="__post__" title="{{cms:title}}" seoTitle="{{cms:seoTitle}}" description="{{cms:description}}" category="{{cms:category}}"
+  published="{{cms:published}}" reviewed="{{cms:reviewed}}" dateText="{{cms:dateText}}"
+  specialty={{ slug: '{{cms:specSlug}}', name: '{{cms:specName}}' }} html="<!--cms:body-->"
+/>

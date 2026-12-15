@@ -1,0 +1,83 @@
+---
+// One article page. Used for the articles built with the site, and as the
+// pattern the dashboard fills in for articles written on the live site.
+import Base from '../layouts/Base.astro';
+import PageHero from './PageHero.astro';
+import { doctor, images, branchNames } from '../data/site';
+import { u } from '../lib/url';
+
+interface Props {
+  slug: string;
+  title: string;
+  seoTitle?: string;
+  description: string;
+  category: string;
+  image?: string;
+  published: string; // ISO date
+  reviewed: string; // ISO date
+  dateText: string; // review date as shown to readers
+  specialty?: { slug: string; name: string };
+  html: string;
+}
+const p = Astro.props;
+const siteUrl = new URL(u('/'), Astro.site).href;
+const pageUrl = new URL(u(`/blog/${p.slug}/`), Astro.site).href;
+const schema = [
+  {
+    '@context': 'https://schema.org', '@type': ['MedicalWebPage', 'BlogPosting'], headline: p.title, description: p.description,
+    url: pageUrl, mainEntityOfPage: pageUrl, image: new URL(u(p.image || images.og), Astro.site).href,
+    datePublished: p.published, dateModified: p.reviewed, lastReviewed: p.reviewed, inLanguage: 'ar',
+    author: { '@id': `${siteUrl}#physician` }, reviewedBy: { '@id': `${siteUrl}#physician` },
+    publisher: { '@type': 'Organization', name: doctor.fullName, logo: { '@type': 'ImageObject', url: new URL(u('/apple-touch-icon.png'), Astro.site).href } },
+  },
+  {
+    '@context': 'https://schema.org', '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'الرئيسية', item: siteUrl },
+      { '@type': 'ListItem', position: 2, name: 'المقالات', item: new URL(u('/blog/'), Astro.site).href },
+      { '@type': 'ListItem', position: 3, name: p.title },
+    ],
+  },
+];
+---
+<Base title={p.seoTitle || `${p.title} | ${doctor.shortName || doctor.fullName}`} description={p.description} schema={schema} ogType="article" image={p.image || undefined}>
+  <PageHero title={p.title} eyebrow={p.category} crumbs={[{ href: '/blog/', label: 'المقالات' }, { label: p.title }]}>
+    <p class="meta">راجع هذا المقال {doctor.fullName} · {p.dateText}</p>
+  </PageHero>
+  <section class="section">
+    <div class="container art">
+      <article class="prose">
+        <Fragment set:html={p.html} />
+        <div class="author">
+          <img src={u(images.avatar)} alt={doctor.fullName} width="64" height="64" loading="lazy" />
+          <div>
+            <strong>راجع المقال طبيًا: <a href={u('/about/')}>{doctor.fullName}</a></strong>
+            <small>{doctor.role}. {doctor.credentialsLine}.</small>
+            <small>آخر مراجعة: {p.dateText}</small>
+          </div>
+        </div>
+      </article>
+      <aside class="box">
+        <strong>تحتاج تقييمًا لحالتك؟</strong>
+        <p>احجز كشفك مع {doctor.fullName} في {branchNames}.</p>
+        <a href={u('/book/')} class="btn btn--primary">احجز موعدك</a>
+        {p.specialty && <a href={u(`/specialties/${p.specialty.slug}/`)} class="link" data-cms-spec>اقرأ عن {p.specialty.name} ←</a>}
+      </aside>
+    </div>
+    <div class="container"><p class="disclaimer">هذا المقال للتوعية ولا يغني عن الكشف الطبي. استشر طبيبك قبل اتخاذ أي قرار علاجي.</p></div>
+  </section>
+</Base>
+<style>
+  .meta { color: var(--muted); font-size: 15px; }
+  .art { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: clamp(28px, 5vw, 72px); align-items: start; }
+  .box { position: sticky; top: 104px; display: grid; gap: 12px; background: var(--ivory); border-radius: var(--radius-lg); padding: 28px; }
+  .box strong { font: 700 20px var(--f-head); }
+  .box p { color: var(--muted); font-size: 15.5px; }
+  .author { display: flex; gap: 16px; align-items: flex-start; padding: 20px; margin-top: 32px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper); }
+  .author img { width: 64px; height: 64px; border-radius: 50%; border: 2px solid var(--sand); flex: none; }
+  .author div { display: grid; gap: 4px; }
+  .author strong { font-size: 16px; }
+  .author small { color: var(--muted); font-size: 14px; line-height: 1.6; }
+  .link { font-weight: 600; text-decoration: none; font-size: 15px; }
+  @media (max-width: 960px) { .art { grid-template-columns: 1fr; } .box { position: static; } }
+</style>

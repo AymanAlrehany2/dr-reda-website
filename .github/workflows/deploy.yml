@@ -1,5 +1,6 @@
-# Builds the site on every change to main (including articles saved from the
-# dashboard) and puts the result on the "deploy" branch, which Hostinger publishes.
+# Builds the site on every change to main and puts the result on the "deploy"
+# branch, which Hostinger publishes. Articles and SEO edits made in /admin are
+# stored on the server itself and are not part of this build.
 name: Build and deploy
 
 on:

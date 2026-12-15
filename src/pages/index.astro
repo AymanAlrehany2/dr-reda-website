@@ -10,6 +10,7 @@ import { specialties, groups } from '../data/specialties';
 import { cases } from '../data/cases';
 import { getCollection } from 'astro:content';
 import { u } from '../lib/url';
+import { tokenPost } from '../lib/cms';
 
 const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort((a, b) => +b.data.date - +a.data.date).slice(0, 3);
 const featured = home.featuredSpecialties.map((s) => specialties.find((x) => x.slug === s)).filter((x) => x !== undefined);
@@ -212,7 +213,8 @@ const groupKeys = Object.keys(groups) as (keyof typeof groups)[];
         <a href={u('/blog/')} class="btn btn--ghost btn--sm">كل المقالات</a>
       </div>
       <div class="grid grid--3">
-        {posts.map((p) => (
+        <div data-cms-list="latest" data-limit="3" style="display:contents">
+        {posts.map((p: { id: string; data: { title: string; description: string; category: string } }) => (
           <a class="card post" href={u(`/blog/${p.id}/`)} data-reveal>
             <span class="post-cat">{p.data.category}</span>
             <h3 class="h-card">{p.data.title}</h3>
@@ -220,7 +222,16 @@ const groupKeys = Object.keys(groups) as (keyof typeof groups)[];
             <span class="more">اقرأ المقال ←</span>
           </a>
         ))}
+        </div>
       </div>
+      <template data-cms-tpl="latest">{[tokenPost].map((p: { id: string; data: { title: string; description: string; category: string } }) => (
+          <a class="card post" href={u(`/blog/${p.id}/`)} data-reveal>
+            <span class="post-cat">{p.data.category}</span>
+            <h3 class="h-card">{p.data.title}</h3>
+            <p>{p.data.description}</p>
+            <span class="more">اقرأ المقال ←</span>
+          </a>
+        ))}</template>
     </div>
   </section>
 
