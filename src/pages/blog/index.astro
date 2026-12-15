@@ -4,7 +4,9 @@ import PageHero from '../../components/PageHero.astro';
 import { getCollection } from 'astro:content';
 import { doctor, home } from '../../data/site';
 import { u } from '../../lib/url';
-import { tokenPost } from '../../lib/cms';
+import { tokenPost, slugify } from '../../lib/cms';
+import { settings } from '../../data/site';
+const cats = (settings.blogCategories as string[]).map((name) => ({ name, slug: slugify(name) }));
 const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort((a, b) => +b.data.date - +a.data.date);
 const fmt = new Intl.DateTimeFormat('ar-EG', { day: 'numeric', month: 'long', year: 'numeric' });
 const list = posts.map((p) => ({ ...p, dateText: fmt.format(p.data.date) }));
@@ -13,6 +15,7 @@ type Card = { id: string; data: { title: string; description: string; category: 
 <Base title={`${home.blogTitle} | ${doctor.fullName}`} description={`مقالات طبية مبسطة يراجعها ${doctor.fullName}.`}>
   <PageHero title="المقالات" eyebrow="اقرأ قبل زيارتك" lead="معلومات مبسطة يراجعها الدكتور، تساعدك على فهم حالتك قبل الكشف." crumbs={[{ label: 'المقالات' }]} />
   <section class="section">
+    <div class="container"><nav class="cats" aria-label="أقسام المقالات" data-cms-cats><a href={u('/blog/')} aria-current="page">الكل</a>{cats.map((c) => <a href={u(`/blog/category/${c.slug}/`)}>{c.name}</a>)}</nav></div>
     <div class="container grid grid--3">
       <div data-cms-list="blog" style="display:contents">
         {list.map((p: Card) => (
@@ -35,4 +38,10 @@ type Card = { id: string; data: { title: string; description: string; category: 
       ))}</template>
   </section>
 </Base>
-<style>.cat { font-size: 13px; font-weight: 600; color: var(--wood-dark); }</style>
+<style>
+  .cat { font-size: 13px; font-weight: 600; color: var(--wood-dark); }
+  .cats { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 28px; }
+  .cats a { padding: 7px 16px; border: 1px solid var(--line); border-radius: 999px; text-decoration: none; color: var(--ink); font-size: 15px; font-weight: 500; background: var(--paper); }
+  .cats a:hover { border-color: var(--sand); }
+  .cats a[aria-current] { background: var(--navy); border-color: var(--navy); color: #fff; }
+</style>

@@ -181,6 +181,26 @@ const groupKeys = Object.keys(groups) as (keyof typeof groups)[];
     </div>
   </section>
 
+  <!-- Patients' reviews, added from the site dashboard -->
+  <section class="section reviews" data-cms-section="reviews" hidden>
+    <div class="container">
+      <div class="section-head" data-reveal>
+        <div>
+          <span class="eyebrow">آراء المرضى</span>
+          <h2 class="h-section">ماذا يقول المرضى عن الدكتور</h2>
+        </div>
+      </div>
+      <div class="grid grid--3">
+        <div data-cms-list="reviews" data-source="reviews" style="display:contents"></div>
+      </div>
+      <template data-cms-tpl="reviews"><figure class="card review" data-r="{{cms:rating}}" data-reveal>
+          <span class="stars" aria-label="{{cms:rating}} من 5">{[1,2,3,4,5].map(() => <Icon name="star" size={16} />)}</span>
+          <blockquote>{'{{cms:text}}'}</blockquote>
+          <figcaption><strong>{'{{cms:name}}'}</strong><small>{'{{cms:meta}}'}</small></figcaption>
+        </figure></template>
+    </div>
+  </section>
+
   <!-- Booking -->
   <section class="section section--navy" id="book">
     <div class="container book-grid">
@@ -252,6 +272,12 @@ const groupKeys = Object.keys(groups) as (keyof typeof groups)[];
 </Base>
 
 <style>
+  .review { gap: 14px; margin: 0; }
+  .review .stars { display: flex; gap: 2px; color: var(--wood); }
+  .review[data-r="4"] .stars :global(svg:nth-child(n+5)), .review[data-r="3"] .stars :global(svg:nth-child(n+4)), .review[data-r="2"] .stars :global(svg:nth-child(n+3)), .review[data-r="1"] .stars :global(svg:nth-child(n+2)) { opacity: .25; }
+  .review blockquote { margin: 0; font-size: 16.5px; line-height: 1.85; }
+  .review figcaption { display: grid; gap: 2px; margin-top: auto; }
+  .review figcaption small { color: var(--muted); font-size: 14px; }
   .hero { position: relative; overflow: hidden; padding-block: clamp(40px, 6vw, 72px) clamp(64px, 8vw, 104px); background:
     radial-gradient(1200px 500px at 0% 0%, rgba(217,184,138,.18), transparent 60%), var(--paper); }
   .hero-grid { display: grid; grid-template-columns: 1.1fr .9fr; grid-template-areas: "head media" "creds media" "rest media"; column-gap: clamp(32px, 5vw, 72px); row-gap: 22px; align-items: end; }

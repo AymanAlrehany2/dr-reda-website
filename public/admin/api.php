@@ -81,15 +81,79 @@ function login_as(array $u): void {
   $_SESSION['csrf'] = bin2hex(random_bytes(24));
 }
 function post_summary(array $p): array {
-  return array_intersect_key($p, array_flip(['slug', 'title', 'seoTitle', 'description', 'category', 'specialty', 'image', 'status', 'date', 'reviewed', 'updated']));
+  return array_intersect_key($p, array_flip(['slug', 'title', 'seoTitle', 'description', 'category', 'specialty', 'image', 'status', 'date', 'reviewed', 'updated', 'noindex']));
 }
 function pages_merged(): array {
   $ov = page_overrides();
-  return array_map(function ($p) use ($ov) {
+  $content = content_overrides();
+  return array_map(function ($p) use ($ov, $content) {
     $o = $ov[$p['path']] ?? [];
     return ['path' => $p['path'], 'label' => $p['label'], 'defaultTitle' => $p['title'], 'defaultDescription' => $p['description'],
-      'title' => ($o['title'] ?? '') ?: $p['title'], 'description' => ($o['description'] ?? '') ?: $p['description'], 'edited' => (bool) $o];
+      'title' => ($o['title'] ?? '') ?: $p['title'], 'description' => ($o['description'] ?? '') ?: $p['description'],
+      'noindex' => !empty($o['noindex']), 'image' => $o['image'] ?? '', 'imageAlt' => $o['imageAlt'] ?? '',
+      'edited' => (bool) array_filter([$o['title'] ?? '', $o['description'] ?? '']), 'contentEdits' => count($content[$p['path']] ?? [])];
   }, seed()['pages']);
+}
+function valid_image(string $u): string {
+  return ($u !== '' && (preg_match('#^/uploads/[\w/.-]+\.(webp|jpe?g|png|gif)$#', $u) || preg_match('#^/images/[\w/.-]+$#', $u))) ? $u : '';
+}
+function clean_lines($s, int $max): string {
+  $s = str_replace("\r", '', strip_tags((string) $s));
+  $s = preg_replace("/[ \t]+/u", ' ', $s);
+  $s = preg_replace("/ *\n */u", "\n", $s);
+  return mb_substr(trim(preg_replace("/\n{3,}/", "\n\n", $s)), 0, $max);
+}
+function norm_path(string $p): string {
+  $p = trim($p);
+  if (preg_match('#^https?://[^/]+(/.*)?$#i', $p, $m)) $p = $m[1] ?? '/';
+  $p = '/' . ltrim(rawurldecode(explode('#', explode('?', $p)[0])[0]), '/');
+  return preg_replace('#/+#', '/', $p);
+}
+// Keeps the list of moved links tidy: no chains, no loops, nothing that hides a live page.
+function redirects_add(array $list, string $from, string $to): array {
+  $f = rtrim($from, '/'); $t = rtrim($to, '/');
+  if ($f === '' || $f === $t) return $list;
+  $out = [];
+  foreach ($list as $r) {
+    $rf = rtrim($r['from'], '/');
+    if ($rf === $f || $rf === $t) continue;
+    if (rtrim($r['to'], '/') === $f) $r['to'] = $to;
+    if (rtrim($r['to'], '/') === $rf) continue;
+    $out[] = $r;
+  }
+  $out[] = ['from' => $from, 'to' => $to, 'created' => gmdate('c')];
+  return $out;
+}
+function redirects_drop_live(string $path): void {
+  $list = redirects_all();
+  $kept = array_values(array_filter($list, fn($r) => rtrim($r['from'], '/') !== rtrim($path, '/')));
+  if (count($kept) !== count($list)) store_write('redirects', $kept);
+}
+function cpage_summary(array $p): array {
+  return array_intersect_key($p, array_flip(['slug', 'title', 'description', 'specialty', 'status', 'noindex', 'updated', 'kind']));
+}
+function editor_links(): array {
+  $links = [];
+  foreach (seed()['pages'] as $p) $links[] = ['title' => $p['label'], 'value' => $p['path']];
+  foreach (custom_pages_all() as $p) if (($p['status'] ?? '') === 'published') $links[] = ['title' => 'صفحة: ' . $p['title'], 'value' => '/' . $p['slug'] . '/'];
+  foreach (categories_all() as $c) $links[] = ['title' => 'قسم: ' . $c['name'], 'value' => '/blog/category/' . $c['slug'] . '/'];
+  foreach (posts_published() as $p) $links[] = ['title' => 'مقال: ' . $p['title'], 'value' => '/blog/' . $p['slug'] . '/'];
+  return $links;
+}
+function page_file(string $path): string {
+  $known = array_column(seed()['pages'], null, 'path');
+  if (!isset($known[$path])) fail('الصفحة دي مش موجودة', 404);
+  $f = site_root() . $path . 'index.html';
+  if (!is_file($f)) fail('الصفحة دي مش موجودة', 404);
+  return (string) file_get_contents($f);
+}
+function content_view(string $path): array {
+  $ov = content_overrides()[$path] ?? [];
+  return array_map(function ($f) use ($ov) {
+    $o = $ov[$f['k']] ?? [];
+    if ($f['kind'] === 'text') return $f + ['value' => $o['text'] ?? $f['text'], 'level' => $o['tag'] ?? $f['tag'], 'edited' => (bool) $o];
+    return $f + ['newSrc' => $o['src'] ?? '', 'newAlt' => $o['alt'] ?? $f['alt'], 'edited' => (bool) $o];
+  }, page_fields(page_file($path)));
 }
 
 switch ($action) {
@@ -147,8 +211,9 @@ switch ($action) {
   case 'boot':
     $s = seed();
     out([
-      'user' => public_user($user), 'site' => $s['site'], 'categories' => $s['categories'], 'specialties' => $s['specialties'],
+      'user' => public_user($user), 'site' => $s['site'], 'categories' => categories_all(), 'specialties' => $s['specialties'],
       'posts' => array_map('post_summary', posts_all()), 'pages' => pages_merged(), 'settings' => settings_all(),
+      'customPages' => array_map('cpage_summary', custom_pages_all()), 'reviews' => reviews_all(), 'redirects' => redirects_all(), 'links' => editor_links(),
       'users' => $user['role'] === 'owner' ? array_map('public_user', users()) : [],
     ]);
 
@@ -168,8 +233,7 @@ switch ($action) {
     if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) || !checkdate((int) substr($date, 5, 2), (int) substr($date, 8, 2), (int) substr($date, 0, 4))) $date = date('Y-m-d');
     $spec = (string) ($in['specialty'] ?? '');
     if ($spec !== '' && specialty_name($spec) === '') $spec = '';
-    $image = (string) ($in['image'] ?? '');
-    if ($image !== '' && !preg_match('#^/uploads/[\w/.-]+\.(webp|jpe?g|png|gif)$#', $image) && !preg_match('#^/images/[\w/.-]+$#', $image)) $image = '';
+    $image = valid_image((string) ($in['image'] ?? ''));
     $html = clean_html((string) ($in['html'] ?? ''));
     $desc = clean_text($in['description'] ?? '', 300);
     if ($status === 'published' && trim(strip_tags($html)) === '') fail('المقال فاضي، اكتب المحتوى قبل النشر');
@@ -183,23 +247,32 @@ switch ($action) {
       $old = $idx !== null ? $list[$idx] : [];
       $p = [
         'slug' => $slug, 'title' => $title, 'seoTitle' => clean_text($in['seoTitle'] ?? '', 160), 'description' => $desc,
-        'category' => clean_text($in['category'] ?? '', 60), 'specialty' => $spec, 'image' => $image, 'status' => $status,
-        'date' => $date, 'reviewed' => date('Y-m-d'), 'html' => $html, 'updated' => gmdate('c'),
+        'category' => clean_text($in['category'] ?? '', 60), 'specialty' => $spec, 'image' => $image, 'imageAlt' => clean_text($in['imageAlt'] ?? '', 200),
+        'status' => $status, 'date' => $date, 'reviewed' => date('Y-m-d'), 'html' => $html, 'faq' => faq_clean($in['faq'] ?? []),
+        'noindex' => !empty($in['noindex']), 'updated' => gmdate('c'),
       ];
       if ($old && ($old['html'] ?? '') === $html && ($old['title'] ?? '') === $title) $p['reviewed'] = $old['reviewed'] ?? $p['reviewed'];
       if ($idx !== null) $list[$idx] = $p; else array_unshift($list, $p);
       store_write('posts', $list);
+      // A published article that moved to a new link: the old link keeps working.
+      if ($old && $old['slug'] !== $slug && ($old['status'] ?? '') === 'published') {
+        store_write('redirects', redirects_add(redirects_all(), '/blog/' . $old['slug'] . '/', '/blog/' . $slug . '/'));
+      }
+      if ($status === 'published') redirects_drop_live('/blog/' . $slug . '/');
       return $p;
     });
-    out(['post' => $post]);
+    out(['post' => $post, 'redirects' => redirects_all(), 'links' => editor_links()]);
 
   case 'post.delete':
     $slug = (string) ($in['slug'] ?? '');
     with_lock(function () use ($slug) {
       $list = store_read('posts', null) ?? posts_all();
+      $was = array_values(array_filter($list, fn($p) => $p['slug'] === $slug && ($p['status'] ?? '') === 'published'));
       store_write('posts', array_values(array_filter($list, fn($p) => $p['slug'] !== $slug)));
+      // Visitors and Google who still have the old link land on the articles page.
+      if ($was) store_write('redirects', redirects_add(redirects_all(), '/blog/' . $slug . '/', '/blog/'));
     });
-    out(['ok' => true]);
+    out(['ok' => true, 'redirects' => redirects_all()]);
 
   case 'page.save':
     $path = (string) ($in['path'] ?? '');
@@ -207,10 +280,13 @@ switch ($action) {
     if (!isset($known[$path])) fail('الصفحة دي مش موجودة', 404);
     $t = clean_text($in['title'] ?? '', 160);
     $d = clean_text($in['description'] ?? '', 300);
-    with_lock(function () use ($path, $t, $d, $known) {
+    $o = [
+      'title' => $t === $known[$path]['title'] ? '' : $t, 'description' => $d === $known[$path]['description'] ? '' : $d,
+      'noindex' => $path !== '/' && !empty($in['noindex']), 'image' => valid_image((string) ($in['image'] ?? '')), 'imageAlt' => clean_text($in['imageAlt'] ?? '', 200),
+    ];
+    with_lock(function () use ($path, $o) {
       $all = page_overrides();
-      if (($t === '' || $t === $known[$path]['title']) && ($d === '' || $d === $known[$path]['description'])) unset($all[$path]);
-      else $all[$path] = ['title' => $t === $known[$path]['title'] ? '' : $t, 'description' => $d === $known[$path]['description'] ? '' : $d];
+      if (!array_filter($o)) unset($all[$path]); else $all[$path] = $o;
       store_write('pages', $all);
     });
     out(['pages' => pages_merged()]);
@@ -236,6 +312,12 @@ switch ($action) {
     if ($info[0] * $info[1] > 40000000) fail('الصورة كبيرة جدًا');
     $img = @imagecreatefromstring((string) file_get_contents($f['tmp_name']));
     if (!$img) fail('مقدرناش نقرا الصورة');
+    // Phone pictures carry their turn in the file; apply it so they don't show sideways.
+    if ($info[2] === IMAGETYPE_JPEG && function_exists('exif_read_data')) {
+      $o = (int) (@exif_read_data($f['tmp_name'])['Orientation'] ?? 1);
+      $turn = [3 => 180, 6 => -90, 8 => 90][$o] ?? 0;
+      if ($turn) { $r = imagerotate($img, $turn, 0); if ($r) $img = $r; }
+    }
     $w = imagesx($img); $hgt = imagesy($img);
     if ($w > 1600) {
       $nh = (int) round($hgt * 1600 / $w);
@@ -253,6 +335,202 @@ switch ($action) {
     if (function_exists('imagewebp')) { imagewebp($img, "$dir/$sub/$name.webp", 82); $ext = 'webp'; }
     else { imagejpeg($img, "$dir/$sub/$name.jpg", 85); $ext = 'jpg'; }
     out(['url' => "/uploads/$sub/$name.$ext", 'width' => $w, 'height' => $hgt]);
+
+
+  case 'content.get':
+    $path = (string) ($in['path'] ?? '');
+    out(['path' => $path, 'fields' => content_view($path)]);
+
+  case 'content.save':
+    $path = (string) ($in['path'] ?? '');
+    $fields = array_column(page_fields(page_file($path)), null, 'k');
+    $values = is_array($in['values'] ?? null) ? $in['values'] : [];
+    $next = [];
+    foreach ($values as $k => $v) {
+      if (!isset($fields[$k]) || !is_array($v)) continue;
+      $f = $fields[$k];
+      if ($f['kind'] === 'text') {
+        $o = [];
+        $text = clean_lines($v['text'] ?? '', 3000);
+        if ($text !== '' && $text !== $f['text']) $o['text'] = $text;
+        $lv = (string) ($v['level'] ?? '');
+        if (preg_match('/^h[1-4]$/', $f['tag']) && preg_match('/^h[1-4]$/', $lv) && $lv !== $f['tag']) $o['tag'] = $lv;
+      } else {
+        $o = [];
+        $src = valid_image((string) ($v['src'] ?? ''));
+        if ($src !== '' && $src !== $f['src']) {
+          $o['src'] = $src;
+          $o['w'] = max(0, (int) ($v['w'] ?? 0));
+          $o['h'] = max(0, (int) ($v['h'] ?? 0));
+        }
+        $alt = clean_text($v['alt'] ?? '', 200);
+        if ($alt !== $f['alt']) $o['alt'] = $alt;
+      }
+      if ($o) $next[$k] = $o;
+    }
+    with_lock(function () use ($path, $next) {
+      $all = content_overrides();
+      if ($next) $all[$path] = $next; else unset($all[$path]);
+      store_write('content', $all);
+    });
+    out(['fields' => content_view($path), 'pages' => pages_merged()]);
+
+  case 'cpage.get':
+    $p = custom_page_find((string) ($in['slug'] ?? ''), false);
+    if (!$p) fail('الصفحة دي مش موجودة', 404);
+    out(['page' => $p]);
+
+  case 'cpage.save':
+    $slug = strtolower(trim((string) ($in['slug'] ?? '')));
+    $original = (string) ($in['original'] ?? '');
+    $title = clean_text($in['title'] ?? '', 160);
+    $status = ($in['status'] ?? '') === 'published' ? 'published' : 'draft';
+    if ($title === '') fail('اكتب عنوان الصفحة');
+    if (!preg_match('/^[a-z0-9]+(-[a-z0-9]+)*$/', $slug) || strlen($slug) > 80) fail('رابط الصفحة لازم يكون حروف إنجليزي صغيرة وأرقام وشرطة بس');
+    if (slug_taken_by_site($slug)) fail('الرابط ده محجوز لصفحة تانية في الموقع، اختار رابط تاني');
+    $spec = (string) ($in['specialty'] ?? '');
+    if ($spec !== '' && specialty_name($spec) === '') $spec = '';
+    $html = clean_html((string) ($in['html'] ?? ''));
+    if ($status === 'published' && trim(strip_tags($html)) === '') fail('الصفحة فاضية، اكتب المحتوى قبل النشر');
+    $page = with_lock(function () use ($slug, $original, $title, $status, $spec, $html, $in) {
+      $list = custom_pages_all();
+      $idx = null;
+      foreach ($list as $i => $p) {
+        if ($p['slug'] === $slug && $slug !== $original) fail('في صفحة تانية بنفس الرابط، غيّر الرابط');
+        if ($original !== '' && $p['slug'] === $original) $idx = $i;
+      }
+      $old = $idx !== null ? $list[$idx] : [];
+      $p = [
+        'slug' => $slug, 'kind' => in_array($in['kind'] ?? '', ['service', 'area', 'other'], true) ? $in['kind'] : 'other',
+        'title' => $title, 'seoTitle' => clean_text($in['seoTitle'] ?? '', 160), 'description' => clean_text($in['description'] ?? '', 300),
+        'eyebrow' => clean_text($in['eyebrow'] ?? '', 80), 'lead' => clean_text($in['lead'] ?? '', 400), 'html' => $html, 'faq' => faq_clean($in['faq'] ?? []),
+        'image' => valid_image((string) ($in['image'] ?? '')), 'imageAlt' => clean_text($in['imageAlt'] ?? '', 200), 'specialty' => $spec,
+        'status' => $status, 'noindex' => !empty($in['noindex']), 'created' => $old['created'] ?? gmdate('c'), 'updated' => gmdate('c'),
+      ];
+      if ($idx !== null) $list[$idx] = $p; else $list[] = $p;
+      store_write('custom-pages', $list);
+      if ($old && $old['slug'] !== $slug && ($old['status'] ?? '') === 'published') {
+        store_write('redirects', redirects_add(redirects_all(), '/' . $old['slug'] . '/', '/' . $slug . '/'));
+      }
+      if ($status === 'published') redirects_drop_live('/' . $slug . '/');
+      return $p;
+    });
+    out(['page' => $page, 'customPages' => array_map('cpage_summary', custom_pages_all()), 'redirects' => redirects_all(), 'links' => editor_links()]);
+
+  case 'cpage.delete':
+    $slug = (string) ($in['slug'] ?? '');
+    with_lock(function () use ($slug) {
+      $list = custom_pages_all();
+      $was = array_values(array_filter($list, fn($p) => $p['slug'] === $slug && ($p['status'] ?? '') === 'published'));
+      store_write('custom-pages', array_values(array_filter($list, fn($p) => $p['slug'] !== $slug)));
+      if ($was) store_write('redirects', redirects_add(redirects_all(), '/' . $slug . '/', '/'));
+    });
+    out(['customPages' => array_map('cpage_summary', custom_pages_all()), 'redirects' => redirects_all()]);
+
+  case 'review.save':
+    $name = clean_text($in['name'] ?? '', 80);
+    $text = clean_text($in['text'] ?? '', 1200);
+    if ($name === '' || $text === '') fail('اكتب اسم المريض ورأيه');
+    $date = (string) ($in['date'] ?? '');
+    if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $date)) $date = '';
+    $r = ['id' => preg_match('/^[a-f0-9]{12}$/', (string) ($in['id'] ?? '')) ? $in['id'] : bin2hex(random_bytes(6)),
+      'name' => $name, 'text' => $text, 'rating' => max(1, min(5, (int) ($in['rating'] ?? 5))), 'source' => clean_text($in['source'] ?? '', 60),
+      'date' => $date, 'published' => !empty($in['published'])];
+    $list = with_lock(function () use ($r) {
+      $list = reviews_all();
+      $found = false;
+      foreach ($list as &$x) if ($x['id'] === $r['id']) { $x = $r; $found = true; }
+      unset($x);
+      if (!$found) array_unshift($list, $r);
+      store_write('reviews', $list);
+      return $list;
+    });
+    out(['reviews' => $list]);
+
+  case 'review.delete':
+    $id = (string) ($in['id'] ?? '');
+    $list = with_lock(function () use ($id) {
+      $list = array_values(array_filter(reviews_all(), fn($r) => $r['id'] !== $id));
+      store_write('reviews', $list);
+      return $list;
+    });
+    out(['reviews' => $list]);
+
+  case 'review.move':
+    $id = (string) ($in['id'] ?? '');
+    $dir = (int) ($in['dir'] ?? 0);
+    $list = with_lock(function () use ($id, $dir) {
+      $list = reviews_all();
+      foreach ($list as $i => $r) if ($r['id'] === $id && isset($list[$i + $dir])) { [$list[$i], $list[$i + $dir]] = [$list[$i + $dir], $list[$i]]; break; }
+      store_write('reviews', $list);
+      return $list;
+    });
+    out(['reviews' => $list]);
+
+  case 'redirect.save':
+    $from = norm_path((string) ($in['from'] ?? ''));
+    $to = trim((string) ($in['to'] ?? ''));
+    $to = preg_match('#^https?://#i', $to) && stripos($to, site_url()) !== 0 ? $to : norm_path($to);
+    if (strlen($from) > 300 || strlen($to) > 500) fail('الرابط طويل جدًا');
+    if ($from === '/' || preg_match('#^/(admin|cms|dashboard|uploads|_astro)(/|$)#', $from)) fail('مينفعش تحوّل الرابط ده');
+    if (preg_match('#^https?://#i', $to) && !filter_var($to, FILTER_VALIDATE_URL)) fail('الرابط الجديد مش مظبوط');
+    if (rtrim($from, '/') === rtrim($to, '/')) fail('الرابط القديم والجديد واحد');
+    foreach (redirects_all() as $r) if (rtrim($r['from'], '/') === rtrim($to, '/') && rtrim($r['to'], '/') === rtrim($from, '/')) fail('التحويل ده هيعمل لفة مقفولة مع تحويل موجود');
+    $list = with_lock(function () use ($from, $to) {
+      $list = redirects_add(redirects_all(), $from, $to);
+      store_write('redirects', $list);
+      return $list;
+    });
+    out(['redirects' => $list]);
+
+  case 'redirect.delete':
+    $from = (string) ($in['from'] ?? '');
+    $list = with_lock(function () use ($from) {
+      $list = array_values(array_filter(redirects_all(), fn($r) => $r['from'] !== $from));
+      store_write('redirects', $list);
+      return $list;
+    });
+    out(['redirects' => $list]);
+
+  case 'category.save':
+    $name = clean_text($in['name'] ?? '', 60);
+    $original = (string) ($in['original'] ?? '');
+    if ($name === '') fail('اكتب اسم القسم');
+    $slug = strtolower(trim((string) ($in['slug'] ?? ''))) ?: slug_from($name);
+    if (!preg_match('/^[a-z0-9]+(-[a-z0-9]+)*$/', $slug) || strlen($slug) > 60) fail('رابط القسم لازم يكون حروف إنجليزي صغيرة وأرقام وشرطة بس');
+    $desc = clean_text($in['description'] ?? '', 300);
+    $res = with_lock(function () use ($name, $original, $slug, $desc) {
+      $cats = categories_all();
+      $idx = null;
+      foreach ($cats as $i => $c) {
+        if ($c['name'] === $original && $original !== '') { $idx = $i; continue; }
+        if ($c['name'] === $name) fail('في قسم بنفس الاسم');
+        if ($c['slug'] === $slug) fail('في قسم بنفس الرابط');
+      }
+      $old = $idx !== null ? $cats[$idx] : null;
+      $c = ['name' => $name, 'slug' => $slug, 'description' => $desc];
+      if ($idx !== null) $cats[$idx] = $c; else $cats[] = $c;
+      store_write('categories', $cats);
+      if ($old && $old['name'] !== $name) {
+        $posts = store_read('posts', null) ?? posts_all();
+        foreach ($posts as &$p) if (($p['category'] ?? '') === $old['name']) $p['category'] = $name;
+        unset($p);
+        store_write('posts', $posts);
+      }
+      if ($old && $old['slug'] !== $slug) store_write('redirects', redirects_add(redirects_all(), '/blog/category/' . $old['slug'] . '/', '/blog/category/' . $slug . '/'));
+      return $cats;
+    });
+    out(['categories' => $res, 'posts' => array_map('post_summary', posts_all()), 'redirects' => redirects_all()]);
+
+  case 'category.delete':
+    $name = (string) ($in['name'] ?? '');
+    foreach (posts_all() as $p) if (($p['category'] ?? '') === $name) fail('في مقالات في القسم ده، انقلها لقسم تاني الأول');
+    $res = with_lock(function () use ($name) {
+      $cats = array_values(array_filter(categories_all(), fn($c) => $c['name'] !== $name));
+      store_write('categories', $cats);
+      return $cats;
+    });
+    out(['categories' => $res]);
 
   case 'password.change':
     $cur = (string) ($in['current'] ?? '');

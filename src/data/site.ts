@@ -1,4 +1,4 @@
-// All doctor-specific data lives in src/content/settings/doctor.json (editable from the /admin dashboard).
+// All doctor-specific data lives in src/content/settings/doctor.json. Texts, pictures and articles can then be changed on the live site from /admin.
 // This file only re-exports it in the shape the pages use. To set up a new doctor, edit the JSON, not this file.
 import settings from '../content/settings/doctor.json';
 import seo from '../content/settings/seo.json';

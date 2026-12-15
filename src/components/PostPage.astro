@@ -41,13 +41,14 @@ const schema = [
 ];
 ---
 <Base title={p.seoTitle || `${p.title} | ${doctor.shortName || doctor.fullName}`} description={p.description} schema={schema} ogType="article" image={p.image || undefined}>
-  <PageHero title={p.title} eyebrow={p.category} crumbs={[{ href: '/blog/', label: 'المقالات' }, { label: p.title }]}>
+  <PageHero title={p.title} eyebrow={p.category} crumbs={[{ href: '/blog/', label: 'المقالات' }, { label: p.title }]} schema={false}>
     <p class="meta">راجع هذا المقال {doctor.fullName} · {p.dateText}</p>
   </PageHero>
   <section class="section">
     <div class="container art">
       <article class="prose">
         <Fragment set:html={p.html} />
+        <Fragment set:html={'<!--cms:faq-->'} />
         <div class="author">
           <img src={u(images.avatar)} alt={doctor.fullName} width="64" height="64" loading="lazy" />
           <div>

@@ -5,6 +5,7 @@ import type { APIRoute } from 'astro';
 import { getCollection } from 'astro:content';
 import { seo, settings, doctor } from '../../data/site';
 import { specialties } from '../../data/specialties';
+import { slugify } from '../../lib/cms';
 
 export const GET: APIRoute = async () => {
   const posts = (await getCollection('blog')).map((p) => ({
@@ -16,6 +17,9 @@ export const GET: APIRoute = async () => {
     specialty: p.data.specialty || '',
     image: p.data.image || '',
     status: p.data.draft ? 'draft' : 'published',
+    imageAlt: '',
+    faq: [],
+    noindex: false,
     date: p.data.date.toISOString().slice(0, 10),
     reviewed: (p.data.reviewed ?? p.data.date).toISOString().slice(0, 10),
     html: p.rendered?.html ?? '',
@@ -31,7 +35,7 @@ export const GET: APIRoute = async () => {
     },
     settings: { googleVerification: seo.googleVerification || '', gaId: seo.gaId || '', metaPixelId: seo.metaPixelId || '' },
     pages: seo.pages,
-    categories: settings.blogCategories,
+    categories: (settings.blogCategories as string[]).map((name) => ({ name, slug: slugify(name), description: '' })),
     specialties: specialties.map((s) => ({ slug: s.slug, name: s.name })),
     posts,
   };

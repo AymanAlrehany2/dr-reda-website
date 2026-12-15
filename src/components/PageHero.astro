@@ -1,7 +1,12 @@
 ---
 import { u } from '../lib/url';
-interface Props { title: string; lead?: string; crumbs?: { href?: string; label: string }[]; eyebrow?: string; }
-const { title, lead, crumbs = [], eyebrow } = Astro.props;
+interface Props { title: string; lead?: string; crumbs?: { href?: string; label: string }[]; eyebrow?: string; schema?: boolean; }
+const { title, lead, crumbs = [], eyebrow, schema = true } = Astro.props;
+// The trail above the heading, also given to Google as structured data (pages with their own trail data pass schema={false}).
+const trail = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+  { '@type': 'ListItem', position: 1, name: 'الرئيسية', item: new URL(u('/'), Astro.site).href },
+  ...crumbs.map((c, i) => ({ '@type': 'ListItem', position: i + 2, name: c.label, ...(c.href ? { item: new URL(u(c.href), Astro.site).href } : {}) })),
+] };
 ---
 <section class="page-hero">
   <div class="container inner">
@@ -14,4 +19,5 @@ const { title, lead, crumbs = [], eyebrow } = Astro.props;
     {lead && <p class="lead">{lead}</p>}
     <slot />
   </div>
+  {schema && crumbs.length > 0 && <script type="application/ld+json" data-crumbs set:html={JSON.stringify(trail)} />}
 </section>

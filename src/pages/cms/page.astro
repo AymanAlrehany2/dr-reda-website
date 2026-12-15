@@ -1,0 +1,64 @@
+---
+// Pattern for new pages made in the site dashboard (a page per service or area,
+// like "pediatric orthopedics in Nasr City"). The live site fills the
+// {{cms:...}} marks; this page itself is never linked or listed.
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import Icon from '../../components/Icon.astro';
+import { doctor, branches, dayNames, primaryPhone, whatsapp } from '../../data/site';
+import { u } from '../../lib/url';
+import { tokenPost } from '../../lib/cms';
+
+const siteUrl = new URL(u('/'), Astro.site).href;
+const pageUrl = new URL(u('/cms/page/'), Astro.site).href;
+const schema = {
+  '@context': 'https://schema.org', '@type': 'MedicalWebPage', name: '{{cms:title}}', description: '{{cms:description}}', url: pageUrl,
+  inLanguage: 'ar', lastReviewed: '{{cms:reviewed}}', reviewedBy: { '@id': `${siteUrl}#physician` }, about: { '@id': `${siteUrl}#physician` },
+};
+type Card = { id: string; data: { title: string; description: string; category: string } };
+---
+<Base title="{{cms:seoTitle}}" description="{{cms:description}}" schema={schema}>
+  <PageHero title="{{cms:title}}" eyebrow="{{cms:eyebrow}}" lead="{{cms:lead}}" crumbs={[{ label: '{{cms:title}}' }]} />
+  <section class="section">
+    <div class="container lp">
+      <article class="prose">
+        <Fragment set:html={'<!--cms:body-->'} />
+        <Fragment set:html={'<!--cms:faq-->'} />
+      </article>
+      <aside class="box">
+        <strong>احجز كشفك مع {doctor.fullName}</strong>
+        <a href={u('/book/')} class="btn btn--primary"><Icon name="calendar" size={18} /> احجز موعدك</a>
+        <a href={`tel:${primaryPhone}`} class="btn btn--ghost" dir="ltr">{primaryPhone}</a>
+        {whatsapp && <a href={`https://wa.me/${whatsapp}`} class="btn btn--ghost" rel="noopener" target="_blank">واتساب</a>}
+        <ul class="br">
+          {branches.map((b) => <li><a href={u(`/clinics/${b.slug}/`)}>{b.name}</a><small>{b.days.map((d) => dayNames[d]).join('، ')} · {b.hours}</small></li>)}
+        </ul>
+        <a href={u('/specialties/{{cms:specSlug}}/')} class="link" data-cms-spec>اقرأ عن {'{{cms:specName}}'} ←</a>
+      </aside>
+    </div>
+  </section>
+  <section class="section section--ivory" data-cms-section="pageposts" hidden>
+    <div class="container">
+      <div class="section-head"><div><span class="eyebrow">اقرأ أكثر</span><h2 class="h-section">مقالات قد تهمك</h2></div></div>
+      <div class="grid grid--3"><div data-cms-list="pageposts" data-limit="3" data-specialty="{{cms:specSlug}}" style="display:contents"></div></div>
+      <template data-cms-tpl="pageposts">{[tokenPost].map((p: Card) => (
+        <a class="card" href={u(`/blog/${p.id}/`)}>
+          <h3 class="h-card">{p.data.title}</h3>
+          <p>{p.data.description}</p>
+          <span class="more">اقرأ المقال ←</span>
+        </a>
+      ))}</template>
+    </div>
+  </section>
+</Base>
+<style>
+  .lp { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: clamp(28px, 5vw, 72px); align-items: start; }
+  .box { position: sticky; top: 104px; display: grid; gap: 12px; background: var(--ivory); border-radius: var(--radius-lg); padding: 28px; }
+  .box strong { font: 700 20px var(--f-head); }
+  .br { list-style: none; padding: 0; margin: 4px 0 0; display: grid; gap: 10px; }
+  .br li { display: grid; gap: 2px; }
+  .br a { font-weight: 600; text-decoration: none; }
+  .br small { color: var(--muted); font-size: 14px; }
+  .link { font-weight: 600; text-decoration: none; font-size: 15px; }
+  @media (max-width: 960px) { .lp { grid-template-columns: 1fr; } .box { position: static; } }
+</style>

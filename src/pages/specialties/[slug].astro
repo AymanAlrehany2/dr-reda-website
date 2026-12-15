@@ -41,7 +41,7 @@ const schema = [
 ];
 ---
 <Base title={s.title ?? `${s.h1} | ${doctor.fullName}`} description={s.description ?? `${s.short} ${doctor.fullName}، ${doctor.role} في ${branchNames}.`} schema={schema}>
-  <PageHero title={s.h1} eyebrow={groups[s.group].name} lead={s.intro} crumbs={[{ href: '/specialties/', label: 'التخصصات' }, { label: s.name }]}>
+  <PageHero title={s.h1} eyebrow={groups[s.group].name} lead={s.intro} crumbs={[{ href: '/specialties/', label: 'التخصصات' }, { label: s.name }]} schema={false}>
     <div class="hero-ctas"><a href={u('/book/')} class="btn btn--primary"><Icon name="calendar" size={18} /> احجز كشفك</a></div>
   </PageHero>
 
