@@ -2,7 +2,7 @@
 import Base from '../../layouts/Base.astro';
 import PageHero from '../../components/PageHero.astro';
 import { getCollection, render } from 'astro:content';
-import { doctor } from '../../data/site';
+import { doctor, images, branchNames } from '../../data/site';
 import { getSpecialty } from '../../data/specialties';
 import { u } from '../../lib/url';
 
@@ -20,7 +20,7 @@ const reviewed = (p.data.reviewed ?? p.data.date).toISOString();
 const schema = [
   {
     '@context': 'https://schema.org', '@type': ['MedicalWebPage', 'BlogPosting'], headline: p.data.title, description: p.data.description,
-    url: pageUrl, mainEntityOfPage: pageUrl, image: new URL(u('/images/og-default.jpg'), Astro.site).href,
+    url: pageUrl, mainEntityOfPage: pageUrl, image: new URL(u(p.data.image || images.og), Astro.site).href,
     datePublished: p.data.date.toISOString(), dateModified: reviewed, lastReviewed: reviewed, inLanguage: 'ar',
     author: { '@id': `${siteUrl}#physician` }, reviewedBy: { '@id': `${siteUrl}#physician` },
     publisher: { '@type': 'Organization', name: doctor.fullName, logo: { '@type': 'ImageObject', url: new URL(u('/apple-touch-icon.png'), Astro.site).href } },
@@ -35,7 +35,7 @@ const schema = [
   },
 ];
 ---
-<Base title={`${p.data.title} | د. رضا الهميمي`} description={p.data.description} schema={schema} ogType="article">
+<Base title={p.data.seoTitle || `${p.data.title} | ${doctor.shortName || doctor.fullName}`} description={p.data.description} schema={schema} ogType="article" image={p.data.image || undefined}>
   <PageHero title={p.data.title} eyebrow={p.data.category} crumbs={[{ href: '/blog/', label: 'المقالات' }, { label: p.data.title }]}>
     <p class="meta">راجع هذا المقال {doctor.fullName} · {fmt.format(p.data.reviewed ?? p.data.date)}</p>
   </PageHero>
@@ -44,17 +44,17 @@ const schema = [
       <article class="prose">
         <Content />
         <div class="author">
-          <img src={u('/images/dr-reda-avatar.webp')} alt={doctor.fullName} width="64" height="64" loading="lazy" />
+          <img src={u(images.avatar)} alt={doctor.fullName} width="64" height="64" loading="lazy" />
           <div>
             <strong>راجع المقال طبيًا: <a href={u('/about/')}>{doctor.fullName}</a></strong>
-            <small>{doctor.role}. زمالة كلية الجراحين الملكية بإدنبرة، وزمالة كلية الجراحين الأيرلندية.</small>
+            <small>{doctor.role}. {doctor.credentialsLine}.</small>
             <small>آخر مراجعة: {fmt.format(p.data.reviewed ?? p.data.date)}</small>
           </div>
         </div>
       </article>
       <aside class="box">
         <strong>تحتاج تقييمًا لحالتك؟</strong>
-        <p>احجز كشفك مع {doctor.fullName} في مدينة نصر أو التجمع الخامس.</p>
+        <p>احجز كشفك مع {doctor.fullName} في {branchNames}.</p>
         <a href={u('/book/')} class="btn btn--primary">احجز موعدك</a>
         {spec && <a href={u(`/specialties/${spec.slug}/`)} class="link">اقرأ عن {spec.name} ←</a>}
       </aside>

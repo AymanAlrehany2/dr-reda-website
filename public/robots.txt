@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /admin/
 
-Sitemap: https://drredaelhememy.com/sitemap-index.xml
+Sitemap: https://__SITE_HOST__/sitemap-index.xml

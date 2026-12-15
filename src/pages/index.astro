@@ -5,43 +5,33 @@ import Booking from '../components/Booking.astro';
 import CaseCard from '../components/CaseCard.astro';
 import VideoCard from '../components/VideoCard.astro';
 import videos from '../data/videos.json';
-import { doctor, branches, dayNames, primaryPhone } from '../data/site';
-import { specialties } from '../data/specialties';
+import { doctor, branches, dayNames, primaryPhone, images, home, branchNames, branchNamesAnd, city } from '../data/site';
+import { specialties, groups } from '../data/specialties';
 import { cases } from '../data/cases';
 import { getCollection } from 'astro:content';
 import { u } from '../lib/url';
 
 const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort((a, b) => +b.data.date - +a.data.date).slice(0, 3);
-const featured = ['cerebral-palsy', 'pediatric-orthopedics', 'bow-legs', 'knee-replacement', 'acl', 'nonunion'].map((s) => specialties.find((x) => x.slug === s)!);
+const featured = home.featuredSpecialties.map((s) => specialties.find((x) => x.slug === s)).filter((x) => x !== undefined);
 const homeVideos = videos.filter((v) => v.home).sort((a, b) => (a.home ?? 0) - (b.home ?? 0));
-const featuredCases = ['femur-neck-12', 'knee-infection', 'walked-next-day', 'achilles'].map((id) => cases.find((c) => c.id === id)!);
-const faqs = [
-  { q: 'هل أحتاج إلى حجز مسبق؟', a: 'يُفضل الحجز المسبق من الموقع أو بالتليفون لضمان موعدك، ويتواصل معك فريق العيادة لتأكيده.' },
-  { q: 'متى يكون تقوس ساقي طفلي طبيعيًا؟', a: 'التقوس للخارج شائع وطبيعي غالبًا حتى سن سنتين تقريبًا. استمراره بعد ذلك أو زيادته أو وجوده في جهة واحدة يستدعي الكشف.' },
-  { q: 'هل يوجد حل لطفل الشلل الدماغي الذي يمشي على أطراف أصابعه؟', a: 'في أغلب الحالات توجد خطوة تحسن المشي، من العلاج الطبيعي والأجهزة إلى إطالة الأوتار، حسب تقييم الحالة.' },
-  { q: 'هل السن يمنع عملية تغيير المفصل؟', a: 'السن وحده لا يمنع العملية؛ الأهم هو الحالة الصحية العامة ومدى تأثير الخشونة على حياتك اليومية.' },
-  { q: 'هل يمكن إرسال الأشعة قبل الحضور من خارج مصر؟', a: 'نعم، يمكن إرسال الأشعة والتقارير مسبقًا للاطلاع عليها وتحديد موعد مناسب لحضورك.' },
-];
+const featuredCases = home.featuredCases.map((id) => cases.find((c) => c.id === id)).filter((x) => x !== undefined);
+const faqs = home.faqs;
+const groupKeys = Object.keys(groups) as (keyof typeof groups)[];
 ---
 <Base
-  title={`${doctor.fullName} | استشاري جراحة العظام وعظام الأطفال في القاهرة`}
-  description="أ.د. رضا الهميمي، استشاري جراحة العظام وعظام الأطفال والتشوهات الخلقية، زمالة كلية الجراحين الملكية بإدنبرة. احجز كشفك في مدينة نصر أو التجمع الخامس."
+  title={`${doctor.fullName} | ${doctor.role} في ${city}`}
+  description={`${doctor.fullName}، ${doctor.role}. احجز كشفك في ${branchNames}.`}
 >
   <!-- Hero -->
   <section class="hero">
     <div class="container hero-grid">
       <div class="hero-head">
-        <span class="eyebrow">أستاذ دكتور · جراحة العظام</span>
-        <h1 class="hero-h1"><span class="hero-name">{doctor.fullName}</span><span class="hero-role">استشاري جراحة العظام وعظام الأطفال والتشوهات الخلقية</span></h1>
+        <span class="eyebrow">{doctor.titleLong} · {doctor.specialtyShort}</span>
+        <h1 class="hero-h1"><span class="hero-name">{doctor.fullName}</span><span class="hero-role">{doctor.role}</span></h1>
       </div>
       <div class="hero-credbox">
         <ul class="hero-creds">
-          <li><span class="cl">استشاري جراحة المناظير والطب الرياضي</span><span class="cs">المناظير والطب الرياضي</span></li>
-          <li><span class="cl">زمالة كلية الجراحين الملكية بإدنبرة</span><span class="cs">زمالة الجراحين الملكية بإدنبرة</span></li>
-          <li><span class="cl">زمالة كلية الجراحين الأيرلندية</span><span class="cs">زمالة الجراحين بأيرلندا</span></li>
-          <li><span class="cl">ماجستير جراحة العظام، جامعة عين شمس</span><span class="cs">ماجستير العظام، عين شمس</span></li>
-          <li><span class="cl">مستشار العظام بالقوات المسلحة</span><span class="cs">مستشار عظام القوات المسلحة</span></li>
-          <li><span class="cl">مدير المجمع الطبي للقوات المسلحة بالجلاء سابقًا</span><span class="cs">مدير مجمع الجلاء الطبي سابقًا</span></li>
+          {doctor.heroCredentials.map((c) => <li><span class="cl">{c.long}</span><span class="cs">{c.short}</span></li>)}
         </ul>
       </div>
       <div class="hero-rest">
@@ -57,15 +47,15 @@ const faqs = [
       </div>
       <div class="hero-media">
         <div class="arch">
-          <img src={u('/images/dr-reda-standing-pocket-1200.webp')} srcset={`${u('/images/dr-reda-standing-pocket-600.webp')} 600w, ${u('/images/dr-reda-standing-pocket-1200.webp')} 833w`} sizes="(max-width: 760px) 45vw, 440px" alt={doctor.fullName} width="833" height="1224" fetchpriority="high" />
+          <img src={u(images.hero)} srcset={`${u(images.heroSmall)} 600w, ${u(images.hero)} ${images.heroSize[0]}w`} sizes="(max-width: 760px) 45vw, 440px" alt={doctor.fullName} width={images.heroSize[0]} height={images.heroSize[1]} fetchpriority="high" />
         </div>
         <div class="float-card fc-1">
           <Icon name="shield" size={22} />
-          <span><strong>زمالتان دوليتان</strong><small>إدنبرة وأيرلندا</small></span>
+          <span><strong>{doctor.heroBadge.title}</strong><small>{doctor.heroBadge.text}</small></span>
         </div>
         <div class="float-card fc-2">
           <Icon name="pin" size={22} />
-          <span><strong>فرعان</strong><small>مدينة نصر والتجمع الخامس</small></span>
+          <span><strong>{branches.length === 1 ? 'فرع واحد' : branches.length === 2 ? 'فرعان' : `${branches.length} فروع`}</strong><small>{branchNamesAnd}</small></span>
         </div>
       </div>
     </div>
@@ -78,34 +68,18 @@ const faqs = [
         <div>
           <span class="eyebrow">التخصصات</span>
           <h2 class="h-section">اختر ما يناسب حالتك</h2>
-          <p class="lead">أربعة مجالات رئيسية، ولكل حالة صفحة تشرح الأعراض وخيارات العلاج.</p>
+          <p class="lead">{home.pathsLead}</p>
         </div>
       </div>
       <div class="paths">
-        <a class="card path" href={u('/specialties/#children')} data-reveal>
-          <span class="icon-badge"><Icon name="child" /></span>
-          <h3 class="h-card">عظام الأطفال والتشوهات</h3>
-          <p>تقوس الساقين، القدم المخلبية، الشلل الدماغي، خلع الفخذ الولادي، واختلاف طول الساقين.</p>
-          <span class="more">اعرف المزيد ←</span>
-        </a>
-        <a class="card path" href={u('/specialties/#joints')} data-reveal>
-          <span class="icon-badge"><Icon name="joint" /></span>
-          <h3 class="h-card">المفاصل والخشونة</h3>
-          <p>خشونة الركبة والحوض، حقن البلازما والزيت، وتغيير مفصل الركبة والحوض.</p>
-          <span class="more">اعرف المزيد ←</span>
-        </a>
-        <a class="card path" href={u('/specialties/#sports')} data-reveal>
-          <span class="icon-badge"><Icon name="sport" /></span>
-          <h3 class="h-card">المناظير وإصابات الملاعب</h3>
-          <p>الرباط الصليبي، الغضروف الهلالي، قطع وتر أكيليس، والتواء الكاحل المتكرر.</p>
-          <span class="more">اعرف المزيد ←</span>
-        </a>
-        <a class="card path" href={u('/specialties/#fractures')} data-reveal>
-          <span class="icon-badge"><Icon name="bone" /></span>
-          <h3 class="h-card">الكسور والأكياس العظمية</h3>
-          <p>كسور الأطفال ومراكز النمو، والكسور المتأخرة الالتئام، والأكياس العظمية.</p>
-          <span class="more">اعرف المزيد ←</span>
-        </a>
+        {groupKeys.map((g) => (
+          <a class="card path" href={u(`/specialties/#${g}`)} data-reveal>
+            <span class="icon-badge"><Icon name={groups[g].icon} /></span>
+            <h3 class="h-card">{groups[g].name}</h3>
+            <p>{groups[g].summary}</p>
+            <span class="more">اعرف المزيد ←</span>
+          </a>
+        ))}
       </div>
     </div>
   </section>
@@ -114,14 +88,14 @@ const faqs = [
   <section class="section section--ivory about">
     <div class="container about-grid">
       <div class="about-media" data-reveal>
-        <img src={u('/images/dr-reda-seated-flag-1200.webp')} alt={`${doctor.fullName} في مكتبه`} width="823" height="1224" loading="lazy" />
+        <img src={u(images.homeAbout)} alt={`${doctor.fullName} في مكتبه`} width={images.homeAboutSize[0]} height={images.homeAboutSize[1]} loading="lazy" />
       </div>
       <div class="about-copy">
         <span class="eyebrow" data-reveal>عن الدكتور</span>
-        <h2 class="h-section" data-reveal>مسيرة بين القوات المسلحة والممارسة الخاصة</h2>
-        <p class="lead" data-reveal>عمل أ.د. رضا الهميمي استشاريًا لجراحة العظام وعظام الأطفال والتشوهات الخلقية بالقوات المسلحة، وتولى إدارة المجمع الطبي بالجلاء ومركز الطب الطبيعي والتأهيلي بالعجوزة. واليوم يستقبل مرضاه في مدينة نصر والتجمع الخامس.</p>
+        <h2 class="h-section" data-reveal>{doctor.homeAboutHeading}</h2>
+        <p class="lead" data-reveal>{doctor.homeAbout}</p>
         <blockquote data-reveal>
-          «عبارة "مفيش حل" من أكبر الظلم لطفل وأسرته. في أغلب الحالات هناك خطوة تُحسّن الحياة، ودورنا أن نجدها.»
+          «{doctor.quote}»
           <cite>— {doctor.fullName}</cite>
         </blockquote>
         <a href={u('/about/')} class="btn btn--primary" data-reveal>اقرأ المزيد عن الدكتور</a>
@@ -162,17 +136,12 @@ const faqs = [
         </div>
       </div>
       <ol class="steps">
-        {[
-          { icon: 'steth', t: 'الكشف والتشخيص', d: 'فحص دقيق ومراجعة الأشعة، وطلب ما يلزم فقط من فحوصات.' },
-          { icon: 'scan', t: 'شرح الخطة', d: 'تفهم حالتك وخيارات العلاج المتاحة، من الأبسط إلى الجراحة.' },
-          { icon: 'heart', t: 'العلاج', d: 'علاج تحفظي أو تدخل جراحي في التوقيت المناسب لحالتك.' },
-          { icon: 'walk', t: 'المتابعة والتأهيل', d: 'برنامج متابعة وعلاج طبيعي حتى تعود لحياتك الطبيعية.' },
-        ].map((s, i) => (
+        {home.journey.map((s, i) => (
           <li data-reveal style={`transition-delay:${i * 90}ms`}>
             <span class="step-icon"><Icon name={s.icon} /></span>
             <span class="step-num">{i + 1}</span>
-            <h3>{s.t}</h3>
-            <p>{s.d}</p>
+            <h3>{s.title}</h3>
+            <p>{s.text}</p>
           </li>
         ))}
       </ol>
@@ -185,7 +154,7 @@ const faqs = [
       <div class="section-head" data-reveal>
         <div>
           <span class="eyebrow">الفيديوهات والبودكاست</span>
-          <h2 class="h-section">بودكاست وفيديوهات يشرح فيها الدكتور كل حالة</h2>
+          <h2 class="h-section">{home.videosHeading}</h2>
           <p class="lead">أكثر من {videos.length} فيديو بين حلقات البودكاست وفيديوهات الاستوديو والحالات الحقيقية.</p>
         </div>
         <a href={u('/videos/')} class="btn btn--ghost btn--sm">كل الفيديوهات</a>

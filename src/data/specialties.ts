@@ -20,13 +20,15 @@ export type Specialty = {
   keyword?: string;
   sections?: { h: string; p: string[] }[];
   reviewed?: string;
+  procedure?: boolean; // true for operations (e.g. joint replacement), for Google's medical schema
 };
 
+// The doctor's specialty groups, in display order (the home page cards and the specialties page follow this order).
 export const groups = {
-  children: { name: 'عظام الأطفال والتشوهات', icon: 'child' },
-  joints: { name: 'المفاصل والخشونة', icon: 'joint' },
-  sports: { name: 'المناظير وإصابات الملاعب', icon: 'sport' },
-  fractures: { name: 'الكسور والأكياس العظمية', icon: 'bone' },
+  children: { name: 'عظام الأطفال والتشوهات', icon: 'child', summary: 'تقوس الساقين، القدم المخلبية، الشلل الدماغي، خلع الفخذ الولادي، واختلاف طول الساقين.' },
+  joints: { name: 'المفاصل والخشونة', icon: 'joint', summary: 'خشونة الركبة والحوض، حقن البلازما والزيت، وتغيير مفصل الركبة والحوض.' },
+  sports: { name: 'المناظير وإصابات الملاعب', icon: 'sport', summary: 'الرباط الصليبي، الغضروف الهلالي، قطع وتر أكيليس، والتواء الكاحل المتكرر.' },
+  fractures: { name: 'الكسور والأكياس العظمية', icon: 'bone', summary: 'كسور الأطفال ومراكز النمو، والكسور المتأخرة الالتئام، والأكياس العظمية.' },
 } as const;
 
 import written from './specialty-content.json';

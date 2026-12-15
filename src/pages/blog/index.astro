@@ -2,12 +2,12 @@
 import Base from '../../layouts/Base.astro';
 import PageHero from '../../components/PageHero.astro';
 import { getCollection } from 'astro:content';
-import { doctor } from '../../data/site';
+import { doctor, home } from '../../data/site';
 import { u } from '../../lib/url';
 const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort((a, b) => +b.data.date - +a.data.date);
 const fmt = new Intl.DateTimeFormat('ar-EG', { day: 'numeric', month: 'long', year: 'numeric' });
 ---
-<Base title={`مقالات طبية عن العظام | ${doctor.fullName}`} description="مقالات مبسطة يراجعها أ.د. رضا الهميمي عن عظام الأطفال، الشلل الدماغي، خشونة الركبة، تغيير المفاصل، وإصابات الملاعب.">
+<Base title={`${home.blogTitle} | ${doctor.fullName}`} description={`مقالات طبية مبسطة يراجعها ${doctor.fullName}.`}>
   <PageHero title="المقالات" eyebrow="اقرأ قبل زيارتك" lead="معلومات مبسطة يراجعها الدكتور، تساعدك على فهم حالتك قبل الكشف." crumbs={[{ label: 'المقالات' }]} />
   <section class="section">
     <div class="container grid grid--3">

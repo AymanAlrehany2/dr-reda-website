@@ -3,9 +3,9 @@ import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import Booking from '../components/Booking.astro';
 import Icon from '../components/Icon.astro';
-import { doctor, primaryPhone } from '../data/site';
+import { doctor, primaryPhone, branchNames, settings } from '../data/site';
 ---
-<Base title={`احجز موعدك | ${doctor.fullName}`} description="احجز كشفك مع أ.د. رضا الهميمي أونلاين في فرع مدينة نصر أو التجمع الخامس. يصل الحجز إلى العيادة مباشرة.">
+<Base title={`احجز موعدك | ${doctor.fullName}`} description={`احجز كشفك مع ${doctor.fullName} أونلاين في ${branchNames}. يصل الحجز إلى العيادة مباشرة.`}>
   <PageHero title="احجز موعدك" eyebrow="الحجز أونلاين" lead="اختر الفرع واليوم. يصل حجزك إلى العيادة مباشرة، ويتواصل معك فريق الاستقبال لتأكيده." crumbs={[{ label: 'الحجز' }]} />
   <section class="section">
     <div class="container bk">
@@ -19,10 +19,7 @@ import { doctor, primaryPhone } from '../data/site';
         </ol>
         <h2 class="h-card">أحضر معك</h2>
         <ul class="checklist">
-          <li>أي أشعة أو رنين سابق على المكان المصاب.</li>
-          <li>التحاليل والتقارير الطبية السابقة.</li>
-          <li>قائمة الأدوية التي تتناولها.</li>
-          <li>للأطفال: شهادة الميلاد أو أي تقارير منذ الولادة إن وُجدت.</li>
+          {settings.bringList.map((x) => <li>{x}</li>)}
         </ul>
         <p class="call">تفضل الحجز بالتليفون؟<br /><a href={`tel:${primaryPhone}`} dir="ltr">{primaryPhone}</a></p>
       </aside>

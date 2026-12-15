@@ -7,7 +7,7 @@ import { doctor } from '../../data/site';
 import { u } from '../../lib/url';
 const sorted = [...cases].sort((a, b) => b.date.localeCompare(a.date));
 ---
-<Base title={`قصص المرضى وحالات حقيقية | ${doctor.fullName}`} description="حالات حقيقية عالجها أ.د. رضا الهميمي: كسور الأطفال، الأكياس العظمية، تغيير المفاصل، وإصابات الملاعب، بالفيديو.">
+<Base title={`قصص المرضى وحالات حقيقية | ${doctor.fullName}`} description={`حالات حقيقية عالجها ${doctor.fullName}، بالفيديو وبموافقة أصحابها.`}>
   <PageHero title="قصص المرضى" eyebrow="حالات حقيقية" lead="حالات عالجها الدكتور ونُشرت بموافقة أصحابها: ما المشكلة، وما القرار، وما النتيجة." crumbs={[{ label: 'قصص المرضى' }]} />
   <section class="section">
     <div class="container">

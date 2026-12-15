@@ -1,13 +1,15 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
+import { readFileSync } from 'node:fs';
 
-// SITE_URL: final domain (to be confirmed). Used for canonical links and the sitemap.
-const SITE_URL = process.env.SITE_URL || 'https://drredaelhememy.com';
+// The doctor's domain comes from the settings file; SITE_URL overrides it for previews.
+const settings = JSON.parse(readFileSync(new URL('./src/content/settings/doctor.json', import.meta.url), 'utf8'));
+const SITE_URL = process.env.SITE_URL || settings.site.url;
 
 export default defineConfig({
   site: SITE_URL,
   base: process.env.BASE_PATH || '/',
   trailingSlash: 'ignore',
   build: { format: 'directory' },
-  integrations: [sitemap()],
+  integrations: [sitemap({ filter: (page) => !page.includes('/admin/') })],
 });

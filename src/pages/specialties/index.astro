@@ -5,9 +5,9 @@ import Icon from '../../components/Icon.astro';
 import { specialties, groups } from '../../data/specialties';
 import { doctor } from '../../data/site';
 import { u } from '../../lib/url';
-const order = ['children', 'joints', 'sports', 'fractures'] as const;
+const order = Object.keys(groups) as (keyof typeof groups)[];
 ---
-<Base title={`التخصصات | ${doctor.fullName}`} description="عظام الأطفال والتشوهات الخلقية، الشلل الدماغي، خشونة الركبة وتغيير المفاصل، الرباط الصليبي وإصابات الملاعب، والكسور المتأخرة الالتئام.">
+<Base title={`التخصصات | ${doctor.fullName}`} description={`${Object.values(groups).map((g) => g.name).join('، ')}: كل الحالات التي يعالجها ${doctor.fullName}.`}>
   <PageHero title="مجالات التخصص" eyebrow="التخصصات" lead="اختر المجال الأقرب لمشكلتك، وستجد صفحة تشرح الأعراض ومتى تزور الطبيب وخيارات العلاج." crumbs={[{ label: 'التخصصات' }]} />
   {order.map((g, gi) => (
     <section class:list={['section', { 'section--ivory': gi % 2 === 1 }]} id={g}>

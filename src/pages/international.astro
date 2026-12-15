@@ -2,17 +2,17 @@
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import Icon from '../components/Icon.astro';
-import { doctor, whatsapp } from '../data/site';
+import { doctor, whatsapp, settings, city } from '../data/site';
 import { u } from '../lib/url';
 ---
-<Base title={`مرضى من خارج مصر | ${doctor.fullName}`} description="للمرضى القادمين من ليبيا واليمن والخليج: أرسل أشعتك مسبقًا، ونرتب لك موعد الكشف أو العملية مع أ.د. رضا الهميمي في القاهرة.">
-  <PageHero title="مرضى من خارج مصر" eyebrow="العلاج في القاهرة" lead="يستقبل الدكتور مرضى من ليبيا واليمن ودول الخليج. رتّب زيارتك قبل السفر لتستفيد من وقتك في القاهرة." crumbs={[{ label: 'مرضى من خارج مصر' }]} />
+<Base title={`مرضى من خارج مصر | ${doctor.fullName}`} description={`للمرضى القادمين من خارج مصر: أرسل أشعتك مسبقًا، ونرتب لك موعد الكشف أو العملية مع ${doctor.fullName} في ${city}.`}>
+  <PageHero title="مرضى من خارج مصر" eyebrow={`العلاج في ${city}`} lead={settings.international.lead} crumbs={[{ label: 'مرضى من خارج مصر' }]} />
   <section class="section">
     <div class="container">
       <ol class="grid grid--3 steps">
         <li class="card"><span class="icon-badge"><Icon name="scan" /></span><h2 class="h-card">أرسل الأشعة والتقارير</h2><p>أرسل صور الأشعة والتقارير على واتساب ليطلع عليها الفريق الطبي.</p></li>
         <li class="card"><span class="icon-badge"><Icon name="calendar" /></span><h2 class="h-card">نحدد معك الموعد</h2><p>نرتب لك موعد الكشف بما يناسب موعد سفرك، ونوضح الفحوصات المطلوبة.</p></li>
-        <li class="card"><span class="icon-badge"><Icon name="walk" /></span><h2 class="h-card">الكشف والعلاج</h2><p>تحضر الكشف في القاهرة، ويشرح لك الدكتور الخطة ومدة المتابعة المتوقعة.</p></li>
+        <li class="card"><span class="icon-badge"><Icon name="walk" /></span><h2 class="h-card">الكشف والعلاج</h2><p>تحضر الكشف في {city}، ويشرح لك الدكتور الخطة ومدة المتابعة المتوقعة.</p></li>
       </ol>
       <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:36px">
         <a href={`https://wa.me/${whatsapp}`} target="_blank" rel="noopener" class="btn btn--primary"><Icon name="whatsapp" size={18} /> أرسل أشعتك على واتساب</a>

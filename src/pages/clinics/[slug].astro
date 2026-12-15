@@ -1,10 +1,10 @@
 ---
-// One page per branch, for local searches like "دكتور عظام مدينة نصر". Draft copy: the writer replaces it.
+// One page per branch, for local searches like "<searchTerm> <district>". Texts come from the settings file.
 import Base from '../../layouts/Base.astro';
 import PageHero from '../../components/PageHero.astro';
 import Icon from '../../components/Icon.astro';
 import Booking from '../../components/Booking.astro';
-import { doctor, branches, dayNames, primaryPhone } from '../../data/site';
+import { doctor, branches, dayNames, primaryPhone, home } from '../../data/site';
 import { specialties } from '../../data/specialties';
 import { u } from '../../lib/url';
 
@@ -12,18 +12,18 @@ export function getStaticPaths() {
   return branches.map((b) => ({ params: { slug: b.slug }, props: { b } }));
 }
 const { b } = Astro.props;
-const other = branches.find((x) => x.slug !== b.slug)!;
+const other = branches.find((x) => x.slug !== b.slug);
 const days = b.days.map((d) => dayNames[d]).join('، ');
 const siteUrl = new URL(u('/'), Astro.site).href;
 const embed = `https://maps.google.com/maps?q=${encodeURIComponent(b.embed)}&z=16&output=embed`;
-const picks = ['pediatric-orthopedics', 'cerebral-palsy', 'clubfoot', 'bow-legs', 'knee-osteoarthritis', 'knee-replacement', 'acl', 'meniscus']
-  .map((s) => specialties.find((x) => x.slug === s)!)
-  .filter(Boolean);
+const picks = home.clinicSpecialties
+  .map((s) => specialties.find((x) => x.slug === s))
+  .filter((x) => x !== undefined);
 const faqs = [
   { q: `ما مواعيد عيادة ${doctor.fullName} في ${b.district}؟`, a: `يستقبل الدكتور مرضاه في فرع ${b.name} أيام ${days}، ${b.hours}. ويُفضل الحجز المسبق.` },
   { q: `ما عنوان العيادة في ${b.district}؟`, a: `${b.address}. ${b.landmark}` },
   { q: 'كيف أحجز موعدًا؟', a: `من نموذج الحجز في هذه الصفحة، أو بالاتصال على ${b.phones[0]} أو الرقم الأساسي ${primaryPhone}.` },
-  { q: `هل يستقبل الدكتور الأطفال في فرع ${b.name}؟`, a: 'نعم، يستقبل الدكتور حالات عظام الأطفال والتشوهات الخلقية في الفرعين، إلى جانب حالات المفاصل والمناظير وإصابات الملاعب.' },
+  ...(home.childrenFaq ? [{ q: `هل يستقبل الدكتور الأطفال في فرع ${b.name}؟`, a: home.childrenFaq }] : []),
 ];
 const schema = [
   {
@@ -43,14 +43,14 @@ const schema = [
 ];
 ---
 <Base
-  title={`دكتور عظام في ${b.district} | ${doctor.fullName}`}
-  description={`عيادة ${doctor.fullName}، استشاري جراحة العظام وعظام الأطفال، في ${b.address}. المواعيد: ${days} ${b.hours}. احجز أونلاين أو اتصل ${b.phones[0]}.`}
+  title={`${doctor.searchTerm} في ${b.district} | ${doctor.fullName}`}
+  description={`عيادة ${doctor.fullName}، ${doctor.roleMedium}، في ${b.address}. المواعيد: ${days} ${b.hours}. احجز أونلاين أو اتصل ${b.phones[0]}.`}
   schema={schema}
 >
   <PageHero
-    title={`دكتور عظام في ${b.district}`}
+    title={`${doctor.searchTerm} في ${b.district}`}
     eyebrow={`فرع ${b.name}`}
-    lead={`عيادة ${doctor.fullName}، استشاري جراحة العظام وعظام الأطفال والتشوهات الخلقية والمناظير، في ${b.district}.`}
+    lead={`عيادة ${doctor.fullName}، ${doctor.roleLong}، في ${b.district}.`}
     crumbs={[{ href: '/clinics/', label: 'الفروع' }, { label: `فرع ${b.name}` }]}
   />
 
@@ -75,7 +75,7 @@ const schema = [
   <section class="section section--ivory">
     <div class="container">
       <h2 class="h-section">ما يعالجه الدكتور في فرع {b.name}</h2>
-      <p class="sub">يستقبل الدكتور في {b.district} حالات عظام الأطفال والتشوهات الخلقية، وخشونة المفاصل وتغييرها، والمناظير وإصابات الملاعب، والكسور المتأخرة الالتئام.</p>
+      <p class="sub">يستقبل الدكتور في {b.district} {doctor.servicesLine}.</p>
       <div class="chips">
         {picks.map((s) => <a class="chip" href={u(`/specialties/${s.slug}/`)}>{s.name}</a>)}
       </div>
@@ -100,7 +100,7 @@ const schema = [
           </details>
         ))}
       </div>
-      <p class="other">الفرع الآخر: <a href={u(`/clinics/${other.slug}/`)}>عيادة {doctor.fullName} في {other.district}</a></p>
+      {other && <p class="other">الفرع الآخر: <a href={u(`/clinics/${other.slug}/`)}>عيادة {doctor.fullName} في {other.district}</a></p>}
     </div>
   </section>
 </Base>

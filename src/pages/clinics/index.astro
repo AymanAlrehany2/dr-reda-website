@@ -2,11 +2,11 @@
 import Base from '../../layouts/Base.astro';
 import PageHero from '../../components/PageHero.astro';
 import Icon from '../../components/Icon.astro';
-import { doctor, branches, dayNames, primaryPhone } from '../../data/site';
+import { doctor, branches, dayNames, primaryPhone, city } from '../../data/site';
 import { u } from '../../lib/url';
 ---
-<Base title={`الفروع والمواعيد | ${doctor.fullName}`} description="عيادات أ.د. رضا الهميمي في 40 عباس العقاد بمدينة نصر، ومول CMC الطبي بالتجمع الخامس: العناوين والمواعيد وأرقام الحجز.">
-  <PageHero title="الفروع والمواعيد" eyebrow="العيادات" lead="يستقبل الدكتور مرضاه في فرعين بالقاهرة. اختر الأقرب لك." crumbs={[{ label: 'الفروع' }]}>
+<Base title={`الفروع والمواعيد | ${doctor.fullName}`} description={`عيادات ${doctor.fullName}: ${branches.map((b) => b.address).join('، و')}. العناوين والمواعيد وأرقام الحجز.`}>
+  <PageHero title="الفروع والمواعيد" eyebrow="العيادات" lead={branches.length > 1 ? `يستقبل الدكتور مرضاه في ${branches.length === 2 ? 'فرعين' : `${branches.length} فروع`} ب${city}. اختر الأقرب لك.` : `يستقبل الدكتور مرضاه في ${branches[0].name}، ${city}.`} crumbs={[{ label: 'الفروع' }]}>
     <p class="main-phone">رقم الحجز الأساسي: <a href={`tel:${primaryPhone}`} dir="ltr">{primaryPhone}</a></p>
   </PageHero>
   <section class="section">

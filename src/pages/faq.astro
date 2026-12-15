@@ -1,24 +1,19 @@
 ---
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
-import { doctor } from '../data/site';
-import { specialties } from '../data/specialties';
+import { doctor, settings } from '../data/site';
+import { specialties, groups } from '../data/specialties';
 import { u } from '../lib/url';
-const general = [
-  { q: 'هل أحتاج إلى حجز مسبق؟', a: 'يُفضل الحجز المسبق من الموقع أو بالتليفون لضمان موعدك، ويتواصل معك فريق العيادة لتأكيده.' },
-  { q: 'ما الفرق بين الكشف والاستشارة؟', a: 'الكشف هو الزيارة الأولى لحالة جديدة، والاستشارة هي زيارة المتابعة لنفس الحالة خلال المدة التي تحددها العيادة.' },
-  { q: 'ماذا أحضر معي في الزيارة الأولى؟', a: 'أي أشعة أو رنين سابق، والتحاليل والتقارير الطبية، وقائمة الأدوية التي تتناولها.' },
-  { q: 'هل يمكن إرسال الأشعة قبل الحضور من خارج مصر؟', a: 'نعم، يمكن إرسال الأشعة والتقارير مسبقًا للاطلاع عليها وتحديد موعد مناسب لحضورك.' },
-];
+const general = settings.faqGeneral;
 const groupsQ = [
   { title: 'الحجز والزيارة', items: general },
-  { title: 'عظام الأطفال', items: specialties.filter((s) => s.group === 'children').map((s) => s.faq[0]) },
-  { title: 'المفاصل', items: specialties.filter((s) => s.group === 'joints').map((s) => s.faq[0]) },
-  { title: 'الإصابات والكسور', items: specialties.filter((s) => s.group === 'sports' || s.group === 'fractures').map((s) => s.faq[0]) },
+  ...((settings.faqGroups?.length ? settings.faqGroups : (Object.keys(groups) as string[]).map((g) => ({ title: (groups as any)[g].name, groups: [g] }))) as { title: string; groups: string[] }[])
+    .map((g) => ({ title: g.title, items: specialties.filter((s) => g.groups.includes(s.group) && s.faq.length).map((s) => s.faq[0]) }))
+    .filter((g) => g.items.length),
 ];
 const schema = { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: general.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) };
 ---
-<Base title={`الأسئلة الشائعة | ${doctor.fullName}`} description="إجابات عن أكثر الأسئلة شيوعًا: الحجز، عظام الأطفال، الشلل الدماغي، تغيير المفاصل، والرباط الصليبي." schema={schema}>
+<Base title={`الأسئلة الشائعة | ${doctor.fullName}`} description={`إجابات عن أكثر الأسئلة شيوعًا عن الحجز و${Object.values(groups).map((g) => g.name).join('، ')}.`} schema={schema}>
   <PageHero title="الأسئلة الشائعة" eyebrow="إجابات سريعة" lead="أكثر الأسئلة التي يطرحها المرضى وأهاليهم، مقسمة حسب الموضوع." crumbs={[{ label: 'الأسئلة الشائعة' }]} />
   <section class="section">
     <div class="container qa">

@@ -1,12 +1,12 @@
 ErrorDocument 404 /404.html
 Options -Indexes
 
-# One address for Google: www and the old temporary Hostinger address go to https://drredaelhememy.com
+# One address for Google: www and the temporary Hostinger address go to the main domain (filled in at build from the settings file)
 <IfModule mod_rewrite.c>
   RewriteEngine On
   RewriteCond %{HTTP_HOST} ^www\. [NC,OR]
   RewriteCond %{HTTP_HOST} hostingersite\.com$ [NC]
-  RewriteRule ^ https://drredaelhememy.com%{REQUEST_URI} [L,R=301]
+  RewriteRule ^ https://__SITE_HOST__%{REQUEST_URI} [L,R=301]
 </IfModule>
 
 <IfModule mod_deflate.c>

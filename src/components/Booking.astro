@@ -1,5 +1,5 @@
 ---
-// Booking form: sends the reservation straight to the HMC system's online reservations.
+// Booking form: sends the reservation to the clinic system (HMC API) and/or the bookings sheet (Apps Script), as set in the settings file.
 import { branches, bookingApi, dayNames, primaryPhone } from '../data/site';
 import { u } from '../lib/url';
 interface Props { dark?: boolean; branchId?: number; }
@@ -9,10 +9,10 @@ const config = {
   doctorId: bookingApi.doctorId,
   departmentId: bookingApi.departmentId,
   phone: primaryPhone,
-  branches: branches.map((b) => ({ id: b.id, name: b.name, days: b.days, hours: b.hours })),
+  branches: branches.map((b) => ({ id: b.id, name: b.name, sheetName: b.sheetName || b.name, days: b.days, hours: b.hours })),
   dayNames,
-  // Apps Script web app on the clinics' bookings sheet: writes to the "حجوزات الموقع" tab and sends the Telegram alert.
-  sheetUrl: 'https://script.google.com/macros/s/AKfycbzg5jlBWkjqCYPkqF5BthserzQBWNp4f0JnGSFG1jxB48YmP3lFKWH4z0dsbdEj2fLF/exec',
+  // Apps Script web app on the bookings sheet: writes the booking to its tab and sends the Telegram alert.
+  sheetUrl: bookingApi.sheetUrl,
 };
 ---
 <form class:list={['booking', { dark }]} data-booking novalidate>
@@ -92,20 +92,21 @@ const config = {
       // 1) the clinics system, 2) the bookings sheet + Telegram (gets the system's result, and still works if the system is down).
       const [y, m, d] = selectedDate.split('-');
       const dayName = cfg.dayNames[new Date(`${selectedDate}T12:00:00`).getDay()];
-      const apiOk = await fetch(cfg.api, {
+      const apiOk = !cfg.api ? false : await fetch(cfg.api, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({ branch_id: branchId, department_id: cfg.departmentId, doctor_id: cfg.doctorId, booking_date: selectedDate, reservation_type: type, name, phone }),
       }).then(async (res) => { const data = await res.json().catch(() => ({})); return res.ok && data.status !== false; }).catch(() => false);
-      const sheetOk = await fetch(cfg.sheetUrl, {
+      const branchInfo = cfg.branches.find((b: any) => b.id === branchId);
+      const sheetOk = !cfg.sheetUrl ? false : await fetch(cfg.sheetUrl, {
         method: 'POST',
         mode: 'no-cors',
         body: new URLSearchParams({
           name,
           phone,
-          branch: branchId === 126 ? 'التجمع الخامس' : 'مدينة نصر (عباس العقاد)',
+          branch: branchInfo?.sheetName ?? '',
           day: `${dayName} ${d}/${m}/${y}`,
-          api: apiOk ? 'اتسجل في السيستم' : 'ما اتسجلش في السيستم',
+          api: !cfg.api ? 'بدون سيستم' : apiOk ? 'اتسجل في السيستم' : 'ما اتسجلش في السيستم',
         }),
       }).then(() => true).catch(() => false);
       try {

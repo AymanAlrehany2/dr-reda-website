@@ -1,7 +1,7 @@
 ---
 import '../styles/global.css';
 import Icon from '../components/Icon.astro';
-import { doctor, branches, nav, whatsapp, primaryPhone } from '../data/site';
+import { doctor, branches, nav, whatsapp, primaryPhone, images, theme, seo, seoFor, settings } from '../data/site';
 import { u } from '../lib/url';
 
 interface Props {
@@ -13,10 +13,17 @@ interface Props {
   imageAlt?: string;
   ogType?: string;
 }
-const { title, description, image = '/images/og-default.jpg', imageAlt = 'أ.د. رضا الهميمي — استشاري جراحة العظام وعظام الأطفال', ogType = 'website', schema, noindex = false } = Astro.props;
+const props = Astro.props;
+const { image = images.og, imageAlt = images.ogAlt, ogType = 'website', schema, noindex = false } = props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogImage = new URL(u(image), Astro.site);
 const path = Astro.url.pathname.replace(import.meta.env.BASE_URL.replace(/\/$/, ''), '') || '/';
+// Title and description written from the dashboard win over the page's own text.
+const override = seoFor(path);
+const title = override?.title?.trim() || props.title;
+const description = override?.description?.trim() || props.description;
+const themeCss = `html:root{--navy:${theme.primary};--ink:${theme.primary};--navy-2:${theme.primary2};--navy-3:${theme.primary3};--muted:${theme.muted};--ivory:${theme.background};--paper:${theme.paper};--line:${theme.line};--wood:${theme.accent};--wood-dark:${theme.accentDark};--sand:${theme.accentSoft}}`;
+const socialLinks = Object.values(doctor.social).filter(Boolean) as string[];
 
 const siteUrl = new URL(u('/'), Astro.site).href;
 const dayEn = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -26,9 +33,9 @@ const clinicSchema = (b: (typeof branches)[number]) => ({
   name: `عيادة ${doctor.fullName} — ${b.name}`,
   url: new URL(u(`/clinics/${b.slug}/`), Astro.site).href,
   telephone: b.phones[0],
-  medicalSpecialty: 'Orthopedic',
-  address: { '@type': 'PostalAddress', streetAddress: b.address, addressLocality: b.district, addressRegion: 'Cairo Governorate', addressCountry: 'EG' },
-  openingHoursSpecification: [{ '@type': 'OpeningHoursSpecification', dayOfWeek: b.days.map((d) => dayEn[d]), opens: '17:00', closes: '19:00' }],
+  medicalSpecialty: doctor.schemaSpecialties[0],
+  address: { '@type': 'PostalAddress', streetAddress: b.address, addressLocality: b.district, addressRegion: b.region, addressCountry: 'EG' },
+  openingHoursSpecification: [{ '@type': 'OpeningHoursSpecification', dayOfWeek: b.days.map((d) => dayEn[d]), opens: b.opens, closes: b.closes }],
   hasMap: b.map,
 });
 const physician = {
@@ -37,14 +44,14 @@ const physician = {
   '@id': `${siteUrl}#physician`,
   name: doctor.fullName,
   alternateName: doctor.nameEn,
-  honorificPrefix: 'أ.د.',
-  medicalSpecialty: ['Orthopedic', 'Pediatric', 'SportsMedicine'],
+  honorificPrefix: doctor.title,
+  medicalSpecialty: doctor.schemaSpecialties,
   description: doctor.role,
-  image: new URL(u('/images/dr-reda-standing-pocket-1200.webp'), Astro.site).href,
+  image: new URL(u(images.hero), Astro.site).href,
   url: siteUrl,
   telephone: primaryPhone,
   location: branches.map(clinicSchema),
-  sameAs: [doctor.social.facebook, doctor.social.instagram, doctor.social.youtube, doctor.social.tiktok],
+  sameAs: socialLinks,
 };
 const schemas = [physician, ...(schema ? (Array.isArray(schema) ? schema : [schema]) : [])];
 ---
@@ -64,22 +71,26 @@ const schemas = [physician, ...(schema ? (Array.isArray(schema) ? schema : [sche
   <meta property="og:description" content={description} />
   <meta property="og:image" content={ogImage.href} />
   <meta property="og:image:alt" content={imageAlt} />
-  {image === '/images/og-default.jpg' && <><meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" /></>}
+  {image === images.og && <><meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" /></>}
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="theme-color" content="#0d1c38" />
+  <meta name="theme-color" content={theme.primary} />
   <link rel="icon" href={u('/favicon.png')} type="image/png" />
   <link rel="apple-touch-icon" href={u('/apple-touch-icon.png')} />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=El+Messiri:wght@500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
   {schemas.map((s) => <script type="application/ld+json" set:html={JSON.stringify(s)} />)}
+  <style is:inline set:html={themeCss}></style>
+  {seo.googleVerification && <meta name="google-site-verification" content={seo.googleVerification} />}
+  {seo.gaId && <><script async src={`https://www.googletagmanager.com/gtag/js?id=${seo.gaId}`}></script><script is:inline define:vars={{ gaId: seo.gaId }}>window.dataLayer = window.dataLayer || []; window.gtag = function () { dataLayer.push(arguments); }; gtag('js', new Date()); gtag('config', gaId);</script></>}
+  {seo.metaPixelId && <script is:inline define:vars={{ pixelId: seo.metaPixelId }}>!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init', pixelId);fbq('track', 'PageView');</script>}
 </head>
 <body>
   <a class="skip" href="#main">تخطَّ إلى المحتوى</a>
   <header class="site-header" data-header>
     <div class="container bar">
       <a href={u('/')} class="brand" aria-label="الصفحة الرئيسية">
-        <img class="brand-mark" src={u('/images/dr-reda-avatar.webp')} alt="" width="48" height="48" />
+        <img class="brand-mark" src={u(images.avatar)} alt="" width="48" height="48" />
         <span class="brand-text">
           <strong>{doctor.fullName}</strong>
           <small>{doctor.shortRole}</small>
@@ -102,15 +113,15 @@ const schemas = [physician, ...(schema ? (Array.isArray(schema) ? schema : [sche
   <footer class="site-footer">
     <div class="container foot-grid">
       <div class="foot-about">
-        <img class="brand-mark big" src={u('/images/dr-reda-avatar.webp')} alt="" width="60" height="60" loading="lazy" />
+        <img class="brand-mark big" src={u(images.avatar)} alt="" width="60" height="60" loading="lazy" />
         <strong>{doctor.fullName}</strong>
-        <p>{doctor.role}. زمالة كلية الجراحين الملكية بإدنبرة، وزمالة كلية الجراحين الأيرلندية.</p>
+        <p>{doctor.role}. {doctor.credentialsLine}.</p>
         <p class="foot-phone">رقم الحجز: <a href={`tel:${primaryPhone}`} dir="ltr">{primaryPhone}</a></p>
         <div class="foot-social">
-          <a href={doctor.social.facebook} target="_blank" rel="noopener" aria-label="صفحة الدكتور على فيسبوك"><Fragment set:html={`<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M13.5 21v-7.5h2.5l.4-3h-2.9V8.6c0-.9.3-1.5 1.5-1.5h1.5V4.4c-.3 0-1.2-.1-2.2-.1-2.2 0-3.7 1.3-3.7 3.8v2.4H8v3h2.6V21z"/></svg>`} /> فيسبوك</a>
-          <a href={doctor.social.instagram} target="_blank" rel="noopener" aria-label="حساب الدكتور على انستجرام"><Fragment set:html={`<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" d="M7.5 3h9A4.5 4.5 0 0 1 21 7.5v9a4.5 4.5 0 0 1-4.5 4.5h-9A4.5 4.5 0 0 1 3 16.5v-9A4.5 4.5 0 0 1 7.5 3z"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="17.3" cy="6.7" r="1.1" fill="currentColor"/></svg>`} /> انستجرام</a>
-          <a href={doctor.social.youtube} target="_blank" rel="noopener" aria-label="قناة الدكتور على يوتيوب"><Fragment set:html={`<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.5 2.5 0 0 0 2.4 7.2 26 26 0 0 0 2 12a26 26 0 0 0 .4 4.8 2.5 2.5 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8A26 26 0 0 0 22 12a26 26 0 0 0-.4-4.8zM10 15V9l5.2 3z"/></svg>`} /> يوتيوب</a>
-          <a href={doctor.social.tiktok} target="_blank" rel="noopener" aria-label="حساب الدكتور على تيك توك"><Fragment set:html={`<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M16.6 3c.3 2.2 1.6 3.6 3.9 3.8v3a7 7 0 0 1-3.8-1.2v6.1A5.6 5.6 0 1 1 11 9.1v3.1a2.6 2.6 0 1 0 2 2.5V3z"/></svg>`} /> تيك توك</a>
+          {doctor.social.facebook && <a href={doctor.social.facebook} target="_blank" rel="noopener" aria-label="صفحة الدكتور على فيسبوك"><Fragment set:html={`<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M13.5 21v-7.5h2.5l.4-3h-2.9V8.6c0-.9.3-1.5 1.5-1.5h1.5V4.4c-.3 0-1.2-.1-2.2-.1-2.2 0-3.7 1.3-3.7 3.8v2.4H8v3h2.6V21z"/></svg>`} /> فيسبوك</a>}
+          {doctor.social.instagram && <a href={doctor.social.instagram} target="_blank" rel="noopener" aria-label="حساب الدكتور على انستجرام"><Fragment set:html={`<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.8" d="M7.5 3h9A4.5 4.5 0 0 1 21 7.5v9a4.5 4.5 0 0 1-4.5 4.5h-9A4.5 4.5 0 0 1 3 16.5v-9A4.5 4.5 0 0 1 7.5 3z"/><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="17.3" cy="6.7" r="1.1" fill="currentColor"/></svg>`} /> انستجرام</a>}
+          {doctor.social.youtube && <a href={doctor.social.youtube} target="_blank" rel="noopener" aria-label="قناة الدكتور على يوتيوب"><Fragment set:html={`<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M21.6 7.2a2.5 2.5 0 0 0-1.8-1.8C18.2 5 12 5 12 5s-6.2 0-7.8.4A2.5 2.5 0 0 0 2.4 7.2 26 26 0 0 0 2 12a26 26 0 0 0 .4 4.8 2.5 2.5 0 0 0 1.8 1.8C5.8 19 12 19 12 19s6.2 0 7.8-.4a2.5 2.5 0 0 0 1.8-1.8A26 26 0 0 0 22 12a26 26 0 0 0-.4-4.8zM10 15V9l5.2 3z"/></svg>`} /> يوتيوب</a>}
+          {doctor.social.tiktok && <a href={doctor.social.tiktok} target="_blank" rel="noopener" aria-label="حساب الدكتور على تيك توك"><Fragment set:html={`<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M16.6 3c.3 2.2 1.6 3.6 3.9 3.8v3a7 7 0 0 1-3.8-1.2v6.1A5.6 5.6 0 1 1 11 9.1v3.1a2.6 2.6 0 1 0 2 2.5V3z"/></svg>`} /> تيك توك</a>}
           <a href={`https://wa.me/${whatsapp}`} target="_blank" rel="noopener" aria-label="راسلنا على واتساب"><Fragment set:html={`<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7a2.8 2.8 0 0 0 1.8-1.3 2.3 2.3 0 0 0 .2-1.3c-.1-.1-.3-.2-.5-.3z"/></svg>`} /> واتساب</a>
         </div>
       </div>
@@ -135,7 +146,7 @@ const schemas = [physician, ...(schema ? (Array.isArray(schema) ? schema : [sche
     </div>
   </footer>
 
-  <a class="wa-float" href={`https://wa.me/${whatsapp}?text=${encodeURIComponent('مرحبًا، أريد الاستفسار عن حجز كشف مع أ.د. رضا الهميمي')}`} target="_blank" rel="noopener" aria-label="تواصل على واتساب">
+  <a class="wa-float" href={`https://wa.me/${whatsapp}?text=${encodeURIComponent(settings.contact.whatsappMessage)}`} target="_blank" rel="noopener" aria-label="تواصل على واتساب">
     <Fragment set:html={`<svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7a2.8 2.8 0 0 0 1.8-1.3 2.3 2.3 0 0 0 .2-1.3c-.1-.1-.3-.2-.5-.3z"/></svg>`} />
     <span>واتساب</span>
   </a>

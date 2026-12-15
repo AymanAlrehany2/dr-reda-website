@@ -10,7 +10,7 @@ const studio = videos.filter((v) => v.cat === 'studio').sort((a, b) => (a.order 
 const cases = videos.filter((v) => v.cat === 'case');
 const phone = videos.filter((v) => v.cat === 'phone');
 ---
-<Base title={`الفيديوهات والبودكاست | ${doctor.fullName}`} description="مكتبة فيديوهات أ.د. رضا الهميمي: بودكاست عن الشلل الدماغي والقدم المخلبية وتقوس الساقين، وفيديوهات الاستوديو، وحالات حقيقية من العيادة، وإجابات أسئلة المرضى.">
+<Base title={`الفيديوهات والبودكاست | ${doctor.fullName}`} description={`مكتبة فيديوهات ${doctor.fullName}: بودكاست عن الشلل الدماغي والقدم المخلبية وتقوس الساقين، وفيديوهات الاستوديو، وحالات حقيقية من العيادة، وإجابات أسئلة المرضى.`}>
   <PageHero title="الفيديوهات والبودكاست" eyebrow={`${videos.length} فيديو`} lead="بودكاست وفيديوهات مصورة في الاستوديو وحالات حقيقية من العيادة، يشرح فيها الدكتور كل حالة ببساطة ويجيب عن أسئلة المرضى." crumbs={[{ label: 'الفيديوهات' }]}>
     <nav class="tabs" aria-label="أقسام الفيديوهات">
       <a href="#podcast">البودكاست</a>
@@ -22,7 +22,7 @@ const phone = videos.filter((v) => v.cat === 'phone');
 
   <section class="section" id="podcast">
     <div class="container">
-      <div class="section-head"><div><span class="eyebrow">البودكاست</span><h2 class="h-section">بودكاست أ.د. رضا الهميمي</h2><p class="lead">حلقات حوارية كاملة عن الشلل الدماغي والقدم المخلبية وتقوس الساقين عند الأطفال.</p></div></div>
+      <div class="section-head"><div><span class="eyebrow">البودكاست</span><h2 class="h-section">بودكاست {doctor.fullName}</h2><p class="lead">حلقات حوارية كاملة عن الشلل الدماغي والقدم المخلبية وتقوس الساقين عند الأطفال.</p></div></div>
       <div class="vgrid">{podcast.map((v) => <VideoCard v={v} />)}</div>
     </div>
   </section>

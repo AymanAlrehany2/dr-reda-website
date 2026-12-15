@@ -1,5 +1,6 @@
 ---
 title: "علامات تستدعي زيارة دكتور عظام أطفال: متى أقلق؟"
+permalink: "when-to-see-pediatric-orthopedist"
 description: "متى أقلق من مشية ابني؟ تعرّف على العلامات التي تستدعي زيارة دكتور عظام أطفال، والفرق بين ما يتعدل مع النمو وما يحتاج تقييمًا مبكرًا. احجز للاطمئنان."
 category: "عظام الأطفال"
 specialty: "pediatric-orthopedics"

@@ -5,7 +5,7 @@ import CaseCard from '../../components/CaseCard.astro';
 import Icon from '../../components/Icon.astro';
 import { specialties, groups, type Specialty } from '../../data/specialties';
 import { getCase } from '../../data/cases';
-import { doctor } from '../../data/site';
+import { doctor, images, branchNames } from '../../data/site';
 import { getCollection } from 'astro:content';
 import { u } from '../../lib/url';
 
@@ -18,7 +18,7 @@ const posts = (await getCollection('blog', ({ data }) => !data.draft && data.spe
 const siblings = specialties.filter((x) => x.group === s.group && x.slug !== s.slug);
 const siteUrl = new URL(u('/'), Astro.site).href;
 const pageUrl = new URL(u(`/specialties/${s.slug}/`), Astro.site).href;
-const isProcedure = ['knee-replacement', 'hip-replacement'].includes(s.slug);
+const isProcedure = s.procedure ?? ['knee-replacement', 'hip-replacement'].includes(s.slug);
 const reviewed = s.reviewed ?? '2026-12-14';
 const reviewedText = new Date(reviewed).toLocaleDateString('ar-EG', { year: 'numeric', month: 'long', day: 'numeric' });
 const schema = [
@@ -39,7 +39,7 @@ const schema = [
   { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: s.faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
 ];
 ---
-<Base title={s.title ?? `${s.h1} | ${doctor.fullName}`} description={s.description ?? `${s.short} ${doctor.fullName}، استشاري جراحة العظام في مدينة نصر والتجمع الخامس.`} schema={schema}>
+<Base title={s.title ?? `${s.h1} | ${doctor.fullName}`} description={s.description ?? `${s.short} ${doctor.fullName}، ${doctor.role} في ${branchNames}.`} schema={schema}>
   <PageHero title={s.h1} eyebrow={groups[s.group].name} lead={s.intro} crumbs={[{ href: '/specialties/', label: 'التخصصات' }, { label: s.name }]}>
     <div class="hero-ctas"><a href={u('/book/')} class="btn btn--primary"><Icon name="calendar" size={18} /> احجز كشفك</a></div>
   </PageHero>
@@ -72,10 +72,10 @@ const schema = [
         <div class="faq">{s.faq.map((f) => (<details><summary>{f.q}</summary><p>{f.a}</p></details>))}</div>
 
         <div class="author">
-          <img src={u('/images/dr-reda-avatar.webp')} alt={doctor.fullName} width="64" height="64" loading="lazy" />
+          <img src={u(images.avatar)} alt={doctor.fullName} width="64" height="64" loading="lazy" />
           <div>
             <strong>راجع المحتوى طبيًا: <a href={u('/about/')}>{doctor.fullName}</a></strong>
-            <small>{doctor.role}. زمالة كلية الجراحين الملكية بإدنبرة، وزمالة كلية الجراحين الأيرلندية.</small>
+            <small>{doctor.role}. {doctor.credentialsLine}.</small>
             <small>آخر مراجعة: <time datetime={reviewed}>{reviewedText}</time></small>
           </div>
         </div>
@@ -84,7 +84,7 @@ const schema = [
 
       <aside class="side">
         <div class="side-card">
-          <img src={u('/images/dr-reda-arms-600.webp')} alt={doctor.fullName} width="600" height="865" loading="lazy" />
+          <img src={u(images.sidebar)} alt={doctor.fullName} width={images.sidebarSize[0]} height={images.sidebarSize[1]} loading="lazy" />
           <div>
             <strong>{doctor.fullName}</strong>
             <small>{doctor.role}</small>
