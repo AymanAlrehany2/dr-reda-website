@@ -301,7 +301,11 @@
     "line": "#e4dccd",
     "accent": "#a8733f",
     "accentDark": "#85572a",
-    "accentSoft": "#d9b88a"
+    "accentSoft": "#d9b88a",
+    "fontHeading": "El Messiri",
+    "fontBody": "IBM Plex Sans Arabic",
+    "fontsUrl": "https://fonts.googleapis.com/css2?family=El+Messiri:wght@500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap",
+    "logo": ""
   },
   "faqGroups": [
     {

@@ -47,6 +47,9 @@ const schema = [
   <section class="section">
     <div class="container art">
       <article class="prose">
+        {p.image
+          ? <figure class="cover"><img src={u(p.image)} alt={p.title} loading="eager" fetchpriority="high" decoding="async" /></figure>
+          : <Fragment set:html={'<!--cms:cover-->'} />}
         <Fragment set:html={p.html} />
         <Fragment set:html={'<!--cms:faq-->'} />
         <div class="author">
@@ -70,6 +73,10 @@ const schema = [
 </Base>
 <style>
   .meta { color: var(--muted); font-size: 15px; }
+  /* The article's main picture, at the top of the article. :global because the
+     live site also puts it in from the dashboard. */
+  .art :global(.cover) { margin: 0 0 28px; border-radius: var(--radius); overflow: hidden; background: var(--ivory); aspect-ratio: 16 / 9; }
+  .art :global(.cover img) { display: block; width: 100%; height: 100%; object-fit: cover; }
   .art { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: clamp(28px, 5vw, 72px); align-items: start; }
   .box { position: sticky; top: 104px; display: grid; gap: 12px; background: var(--ivory); border-radius: var(--radius-lg); padding: 28px; }
   .box strong { font: 700 20px var(--f-head); }

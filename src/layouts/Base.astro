@@ -23,7 +23,7 @@ const path = rawPath.startsWith('/cms/post') ? '/blog/' : rawPath; // the dashbo
 const override = seoFor(rawPath);
 const title = override?.title?.trim() || props.title;
 const description = override?.description?.trim() || props.description;
-const themeCss = `html:root{--navy:${theme.primary};--ink:${theme.primary};--navy-2:${theme.primary2};--navy-3:${theme.primary3};--muted:${theme.muted};--ivory:${theme.background};--paper:${theme.paper};--line:${theme.line};--wood:${theme.accent};--wood-dark:${theme.accentDark};--sand:${theme.accentSoft}}`;
+const themeCss = `html:root{--navy:${theme.primary};--ink:${theme.primary};--navy-2:${theme.primary2};--navy-3:${theme.primary3};--muted:${theme.muted};--ivory:${theme.background};--paper:${theme.paper};--line:${theme.line};--wood:${theme.accent};--wood-dark:${theme.accentDark};--sand:${theme.accentSoft};--f-head:'${theme.fontHeading}','${theme.fontBody}',serif;--f-body:'${theme.fontBody}',system-ui,sans-serif}`;
 const socialLinks = Object.values(doctor.social).filter(Boolean) as string[];
 
 const siteUrl = new URL(u('/'), Astro.site).href;
@@ -79,7 +79,7 @@ const schemas = [physician, ...(schema ? (Array.isArray(schema) ? schema : [sche
   <link rel="apple-touch-icon" href={u('/apple-touch-icon.png')} />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=El+Messiri:wght@500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link href={theme.fontsUrl} rel="stylesheet" />
   {schemas.map((s) => <script type="application/ld+json" set:html={JSON.stringify(s)} />)}
   <style is:inline set:html={themeCss}></style>
   {seo.googleVerification && <meta name="google-site-verification" content={seo.googleVerification} />}

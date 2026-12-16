@@ -1,0 +1,37 @@
+---
+// The site dashboard's page. Its colors, fonts and logo come from the doctor's
+// theme in src/content/settings/doctor.json, so every doctor's dashboard looks
+// like that doctor's own site.
+import { theme, images, doctor } from '../../data/site';
+
+const logo = theme.logo || images.avatar;
+const vars = [
+  `--brand:${theme.primary}`, `--brand-2:${theme.primary3}`, `--brand-3:${theme.primary2}`,
+  `--accent:${theme.accent}`, `--accent-dark:${theme.accentDark}`, `--accent-soft:${theme.accentSoft}`,
+  `--bg:${theme.background}`, `--paper:${theme.paper}`, `--line:${theme.line}`, `--muted:${theme.muted}`, `--ink:${theme.primary}`,
+  `--font:'${theme.fontBody}',system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif`,
+  `--font-head:'${theme.fontHeading}','${theme.fontBody}',serif`,
+].join(';');
+---
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content={theme.primary}>
+<title>لوحة تحكم موقع {doctor.shortName || doctor.fullName}</title>
+<link rel="icon" href="../favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href={theme.fontsUrl} rel="stylesheet">
+<link rel="stylesheet" href="app.css">
+<style is:inline set:html={`:root{${vars}}`}></style>
+</head>
+<body data-logo={logo}>
+<div id="app"><div class="boot">جاري التحميل…</div></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<script is:inline src="vendor/tinymce/tinymce.min.js"></script>
+<script is:inline src="app.js"></script>
+</body>
+</html>
