@@ -7,7 +7,7 @@ import { seo, settings, doctor } from '../../data/site';
 import { specialties } from '../../data/specialties';
 import { slugify } from '../../lib/cms';
 
-export const GET: APIRoute = async () => {
+export const GET: APIRoute = async ({ site }) => {
   const posts = (await getCollection('blog')).map((p) => ({
     slug: p.id,
     title: p.data.title,
@@ -29,7 +29,9 @@ export const GET: APIRoute = async () => {
     site: {
       name: doctor.fullName,
       shortName: doctor.shortName || doctor.fullName,
-      url: settings.site.url,
+      // The build's own address (SITE_URL on a test copy), so share images and
+      // the dashboard's Google preview point at the site that is really served.
+      url: site ? site.href.replace(/\/$/, '') : settings.site.url,
       primary: settings.theme?.primary || '#0d1c38',
       accent: settings.theme?.accent || '#a8733f',
     },
