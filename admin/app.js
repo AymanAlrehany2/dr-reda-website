@@ -104,7 +104,7 @@
 
   /* ---------- sign-in and first run ---------- */
   function authCard(inner) {
-    $app.innerHTML = `<div class="auth"><div class="auth-card"><div class="auth-logo">${esc((S.site.shortName || S.site.name || 'م').replace(/^(أ\.د\.|د\.)\s*/, '').charAt(0))}</div>${inner}</div></div>`;
+    $app.innerHTML = `<div class="auth"><div class="auth-card">${markHtml('auth-logo')}${inner}</div></div>`;
   }
 
   function viewLogin() {
@@ -150,7 +150,7 @@
   function frame(active, title, body, opts = {}) {
     const nav = NAV.map(([k, l, href]) => `<a href="${href}" class="${k === active ? 'on' : ''}">${icons[k]}<span>${l}</span></a>`).join('');
     $app.innerHTML = `<div class="shell ${opts.mobileBar ? 'has-mobile-bar' : ''}">
-      <aside class="side"><div class="brand"><div class="mark">${esc((S.site.shortName || 'م').replace(/^(أ\.د\.|د\.)\s*/, '').charAt(0))}</div><div><b>${esc(S.site.shortName || S.site.name)}</b><small>لوحة تحكم الموقع</small></div></div>
+      <aside class="side"><div class="brand">${markHtml('mark')}<div><b>${esc(S.site.shortName || S.site.name)}</b><small>لوحة تحكم الموقع</small></div></div>
         <nav class="nav">${nav}</nav>
         <div class="foot">${esc(S.user.name)}<br><button id="logout">خروج</button></div></aside>
       <div class="main"><header class="top"><h2>${title}</h2><a class="site-link" href="${esc(siteHref('/'))}" target="_blank" rel="noopener">${icons.ext}<span>شوف الموقع</span></a></header>
@@ -798,6 +798,13 @@
     if (r.name === 'seo') return viewSeo(r.arg);
     if (r.name === 'settings') return viewSettings();
     return viewHome();
+  }
+
+  // The doctor's logo (or photo) from the site theme; the first letter of the name when there is none.
+  function markHtml(cls) {
+    const logo = document.body.dataset.logo || '';
+    if (logo) return `<div class="${cls}" style="background-image:url('${esc(logo)}')" role="img" aria-label="${esc(S.site.shortName || S.site.name || '')}"></div>`;
+    return `<div class="${cls}">${esc((S.site.shortName || S.site.name || 'م').replace(/^(أ\.د\.|د\.)\s*/, '').charAt(0))}</div>`;
   }
 
   function applyBrand() {

@@ -343,6 +343,12 @@ function render_post(array $p): string {
     'published' => $p['date'] . 'T00:00:00.000Z', 'reviewed' => $reviewed . 'T00:00:00.000Z', 'dateText' => ar_date($reviewed),
     'specSlug' => $spec, 'specName' => $specName,
   ]);
+  $cover = '';
+  if (!empty($p['image'])) {
+    $alt = trim($p['imageAlt'] ?? '') ?: $p['title'];
+    $cover = '<figure class="cover"><img src="' . h($p['image']) . '" alt="' . h($alt) . '" loading="eager" fetchpriority="high" decoding="async"></figure>';
+  }
+  $html = str_replace('<!--cms:cover-->', $cover, $html);
   $html = str_replace('<!--cms:body-->', $p['html'], $html);
   $html = apply_faq($html, $p['faq'] ?? []);
   $html = apply_meta($html, ['image' => $p['image'] ?? '', 'imageAlt' => ($p['imageAlt'] ?? '') ?: (!empty($p['image']) ? $p['title'] : ''), 'noindex' => !empty($p['noindex'])]);
