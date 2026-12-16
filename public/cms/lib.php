@@ -18,8 +18,12 @@ function data_dir(): string {
     __DIR__ . '/data',                         // fallback, blocked from the web by cms/.htaccess
   ]);
   foreach ($candidates as $c) {
-    if (is_dir($c) && is_writable($c)) return $dir = $c;
-    if (!is_dir($c) && @mkdir($c, 0750, true)) return $dir = $c;
+    if ((is_dir($c) && is_writable($c)) || (!is_dir($c) && @mkdir($c, 0750, true))) {
+      // If the host puts this folder inside a public folder (a subdomain kept
+      // inside the main site's folder, for example), keep it closed to the web.
+      if (!is_file("$c/.htaccess")) @file_put_contents("$c/.htaccess", "Require all denied\nOptions -Indexes\n");
+      return $dir = $c;
+    }
   }
   throw new RuntimeException('No writable folder for the site content.');
 }

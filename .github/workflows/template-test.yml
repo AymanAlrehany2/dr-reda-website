@@ -1,0 +1,40 @@
+# Builds the template branch as a hidden test copy and puts it on the
+# "template-test" branch, which the test subdomain on Hostinger publishes.
+# It never touches the "deploy" branch of the live site.
+name: Build test copy
+
+on:
+  push:
+    branches: [claude/doctor-template]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: template-test
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+        env:
+          SITE_URL: https://template.medvosolutions.com
+          NOINDEX: '1'
+      - name: Publish to the template-test branch
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_branch: template-test
+          publish_dir: ./dist
+          user_name: github-actions[bot]
+          user_email: 41898299+github-actions[bot]@users.noreply.github.com
+          commit_message: test build
