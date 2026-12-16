@@ -57,6 +57,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .quick{grid-template-columns:repeat(3,1fr)}
 .quick a{display:flex;gap:12px;align-items:center;text-decoration:none;color:var(--ink);font-weight:600}
 .quick a .ic{width:44px;height:44px;border-radius:12px;background:var(--soft);display:grid;place-items:center;color:var(--accent-dark);flex:none;border:1px solid color-mix(in srgb,var(--accent-soft) 45%,transparent)}
+.quick a .ic svg{width:22px;height:22px}
 .quick a:hover .ic{background:var(--brand);color:var(--accent-soft)}
 .quick a small{display:block;font-weight:400;color:var(--muted);font-size:13px}
 .muted{color:var(--muted)}
