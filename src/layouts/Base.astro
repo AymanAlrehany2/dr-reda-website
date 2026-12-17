@@ -1,6 +1,7 @@
 ---
 import '../styles/global.css';
 import Icon from '../components/Icon.astro';
+import SiteIcons from '../components/SiteIcons.astro';
 import { doctor, branches, nav, whatsapp, primaryPhone, images, theme, seo, seoFor, settings } from '../data/site';
 import { u } from '../lib/url';
 
@@ -75,8 +76,7 @@ const schemas = [physician, ...(schema ? (Array.isArray(schema) ? schema : [sche
   {image === images.og && <><meta property="og:image:width" content="1200" /><meta property="og:image:height" content="630" /></>}
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="theme-color" content={theme.primary} />
-  <link rel="icon" href={u('/favicon.png')} type="image/png" />
-  <link rel="apple-touch-icon" href={u('/apple-touch-icon.png')} />
+  <SiteIcons />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href={theme.fontsUrl} rel="stylesheet" />

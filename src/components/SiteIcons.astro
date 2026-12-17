@@ -1,0 +1,8 @@
+---
+// The site's icons (browser tab and phone home screen). The site pages and the
+// /admin dashboard both use this, so the dashboard always shows the site's own icon.
+// To change a site's icon, replace public/favicon.png and public/apple-touch-icon.png.
+import { u } from '../lib/url';
+---
+<link rel="icon" href={u('/favicon.png')} type="image/png" />
+<link rel="apple-touch-icon" href={u('/apple-touch-icon.png')} />

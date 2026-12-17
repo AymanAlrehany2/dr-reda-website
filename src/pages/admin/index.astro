@@ -1,8 +1,9 @@
 ---
 // The site dashboard's page. The layout is the same for every site; only the
 // identity changes: colors, fonts and logo come from the doctor's theme in
-// src/content/settings/doctor.json.
+// src/content/settings/doctor.json. The tab icon is the site's own (SiteIcons).
 import { theme, images, doctor } from '../../data/site';
+import SiteIcons from '../../components/SiteIcons.astro';
 
 const logo = theme.logo || images.avatar;
 const vars = [
@@ -20,7 +21,7 @@ const vars = [
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content={theme.primary}>
 <title>لوحة تحكم موقع {doctor.shortName || doctor.fullName}</title>
-<link rel="icon" href="../favicon.png">
+<SiteIcons />
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href={theme.fontsUrl} rel="stylesheet">
