@@ -61,6 +61,8 @@
     pages: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>',
     star: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z"/></svg>',
     plus: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+    out: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5M21 12H9"/></svg>',
+    globe: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>',
     ext: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>',
     img: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg>',
     code: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg>',
@@ -103,8 +105,15 @@
   window.addEventListener('beforeunload', (e) => { if (S.dirty) { e.preventDefault(); e.returnValue = ''; } });
 
   /* ---------- sign-in and first run ---------- */
+  // Sign-in screens: the doctor's identity on one side, the form on the other (the form alone on phones).
   function authCard(inner) {
-    $app.innerHTML = `<div class="auth"><div class="auth-card">${markHtml('auth-logo')}${inner}</div></div>`;
+    const name = S.site.shortName || S.site.name || '';
+    const host = siteUrl().replace(/^https?:\/\//, '');
+    $app.innerHTML = `<div class="auth">
+      <aside class="auth-brand"><div class="who">${markHtml('auth-logo')}<h2>${esc(name)}</h2><p>لوحة التحكم الخاصة بالموقع</p>
+        <div class="dom">${icons.globe}<span>${esc(host)}</span></div></div>
+        <div class="credit">تصميم وتشغيل ميدفو</div></aside>
+      <main class="auth-side"><div class="auth-card">${markHtml('auth-logo')}${inner}</div></main></div>`;
   }
 
   function viewLogin() {
@@ -147,12 +156,20 @@
 
   /* ---------- the frame around every screen ---------- */
   const NAV = [['home', 'الرئيسية', '#/'], ['posts', 'المقالات', '#/posts'], ['pages', 'الصفحات', '#/pages'], ['seo', 'السيو', '#/seo'], ['settings', 'الإعدادات', '#/settings']];
+  // Sidebar groups: what the doctor writes, how it shows in Google, and the site itself.
+  const NAV_GROUPS = [['', ['home']], ['المحتوى', ['posts', 'pages']], ['الظهور في جوجل', ['seo']], ['الموقع', ['settings']]];
   function frame(active, title, body, opts = {}) {
-    const nav = NAV.map(([k, l, href]) => `<a href="${href}" class="${k === active ? 'on' : ''}">${icons[k]}<span>${l}</span></a>`).join('');
+    const link = ([k, l, href]) => `<a href="${href}" class="${k === active ? 'on' : ''}" ${k === active ? 'aria-current="page"' : ''}>${icons[k]}<span>${l}</span></a>`;
+    const nav = NAV.map(link).join('');
+    const sideNav = NAV_GROUPS.map(([label, keys]) => (label ? `<div class="nav-label">${label}</div>` : '') + keys.map((k) => link(NAV.find((n) => n[0] === k))).join('')).join('');
+    const first = (S.user.name || '').trim().charAt(0);
+    const role = S.user.role === 'owner' ? 'صاحب الموقع' : 'محرر';
     $app.innerHTML = `<div class="shell ${opts.mobileBar ? 'has-mobile-bar' : ''}">
       <aside class="side"><div class="brand">${markHtml('mark')}<div><b>${esc(S.site.shortName || S.site.name)}</b><small>لوحة تحكم الموقع</small></div></div>
-        <nav class="nav">${nav}</nav>
-        <div class="foot">${esc(S.user.name)}<br><button id="logout">خروج</button></div></aside>
+        <nav class="nav" aria-label="أقسام اللوحة">${sideNav}</nav>
+        <a class="side-site" href="${esc(siteHref('/'))}" target="_blank" rel="noopener"><i class="dot" aria-hidden="true"></i><span>${esc(siteUrl().replace(/^https?:\/\//, ''))}</span>${icons.ext}</a>
+        <div class="me"><div class="av" aria-hidden="true">${esc(first)}</div><div class="who"><b>${esc(S.user.name)}</b><small>${role}</small></div>
+          <button class="icon-btn" id="logout" title="خروج" aria-label="خروج">${icons.out}</button></div></aside>
       <div class="main"><header class="top"><h2>${title}</h2><a class="site-link" href="${esc(siteHref('/'))}" target="_blank" rel="noopener">${icons.ext}<span>شوف الموقع</span></a></header>
         <div class="content">${body}</div>${opts.mobileBar || ''}</div>
       <nav class="bottom-nav">${nav}</nav></div>`;
@@ -164,15 +181,37 @@
     const d = S.data;
     const pub = d.posts.filter((p) => p.status === 'published').length;
     const drafts = d.posts.filter((p) => p.status !== 'published').length;
-    const need = d.pages.filter((p) => needsWork(p.title, p.description)).length + d.posts.filter((p) => needsWork(p.seoTitle || p.title, p.description)).length;
+    // Every page and article, with what's wrong with how it shows in Google (if anything).
+    const why = (t, s) => (t.length < 30 ? 'العنوان قصير' : t.length > 60 ? 'العنوان طويل' : !s.length ? 'مفيش وصف' : s.length < 70 ? 'الوصف قصير' : s.length > 160 ? 'الوصف طويل' : '');
+    const all = [].concat(
+      d.pages.map((p) => ({ label: p.label, why: why(p.title, p.description), href: '#/seo/need' })),
+      d.posts.map((p) => ({ label: p.title, why: why(p.seoTitle || p.title, p.description), href: '#/posts/edit/' + p.slug })));
+    const fix = all.filter((x) => x.why);
+    const total = all.length, good = total - fix.length;
+    const pct = total ? Math.round((good / total) * 100) : 100;
+    const C = 2 * Math.PI * 38;
     const latest = [...d.posts].sort((a, b) => (b.updated || b.date).localeCompare(a.updated || a.date)).slice(0, 5);
-    frame('home', `أهلاً يا ${esc(S.user.name.split(' ')[0])}`, `
-      <div class="grid stats">
-        <a class="card stat" href="#/posts" style="text-decoration:none;color:inherit"><b>${num(pub)}</b><span>مقال منشور</span></a>
-        <a class="card stat" href="#/posts/drafts" style="text-decoration:none;color:inherit"><b>${num(drafts)}</b><span>مسودة</span></a>
-        <a class="card stat ${need ? 'warn' : ''}" href="#/seo/need" style="text-decoration:none;color:inherit"><b>${num(need)}</b><span>صفحة محتاجة تحسين سيو</span></a>
-      </div>
-      <div class="grid quick" style="margin-top:14px">
+    const hour = new Date().getHours();
+    const hi = hour < 12 ? 'صباح الخير' : 'مساء الخير';
+    frame('home', 'الرئيسية', `
+      <section class="hello">
+        <div>
+          <h1>${hi} يا ${esc((S.user.name || '').split(' ')[0])}</h1>
+          <p>ده ملخص موقع ${esc(S.site.shortName || S.site.name || '')} النهارده.</p>
+          <div class="figs">
+            <a href="#/posts"><b>${num(pub)}</b><span>مقال منشور</span></a>
+            <a href="#/posts/drafts"><b>${num(drafts)}</b><span>${drafts === 1 ? 'مسودة' : 'مسودات'}</span></a>
+            <a href="#/seo/need" class="${fix.length ? 'warn' : ''}"><b>${num(fix.length)}</b><span>محتاجة تحسين في جوجل</span></a>
+          </div>
+        </div>
+        <a class="health" href="#/seo">
+          <div class="ring"><svg viewBox="0 0 88 88" aria-hidden="true"><circle class="bg" cx="44" cy="44" r="38"/><circle class="fg" cx="44" cy="44" r="38" stroke-dasharray="${C.toFixed(1)}" stroke-dashoffset="${C.toFixed(1)}" data-off="${(C * (1 - pct / 100)).toFixed(1)}"/></svg><b>${num(pct)}٪</b></div>
+          <div><strong>جاهزية الموقع لجوجل</strong><small>${num(good)} من ${num(total)} صفحة ومقال عنوانهم ووصفهم مظبوطين</small></div>
+        </a>
+      </section>
+
+      <div class="sec-head"><h3>ابدأ من هنا</h3></div>
+      <div class="grid quick">
         <a class="card" href="#/posts/new"><span class="ic">${icons.plus}</span><span>اكتب مقال جديد<small>بالصور والعناوين زي الوورد</small></span></a>
         <a class="card" href="#/pages"><span class="ic">${icons.pages}</span><span>عدّل نصوص وصور الصفحات<small>الرئيسية، عن الدكتور، الخدمات، الفروع</small></span></a>
         <a class="card" href="#/pages/new-pages"><span class="ic">${icons.plus}</span><span>اعمل صفحة جديدة<small>لخدمة أو لمنطقة جديدة</small></span></a>
@@ -180,8 +219,19 @@
         <a class="card" href="#/pages/reviews"><span class="ic">${icons.star}</span><span>تقييمات المرضى<small>بتظهر في الصفحة الرئيسية</small></span></a>
         <a class="card" href="#/settings"><span class="ic">${icons.code}</span><span>أكواد التتبع<small>أناليتكس، بكسل، سيرش كونسول</small></span></a>
       </div>
-      <h3 style="margin:22px 0 10px;font-size:16px">آخر المقالات</h3>
-      <div class="list">${latest.map(postRow).join('') || '<div class="empty">لسه مفيش مقالات</div>'}</div>`);
+
+      <div class="two">
+        <div>
+          <div class="sec-head"><h3>آخر المقالات</h3><a href="#/posts">كل المقالات</a></div>
+          <div class="list">${latest.map(postRow).join('') || '<div class="empty">لسه مفيش مقالات. ابدأ بأول مقال من "اكتب مقال جديد".</div>'}</div>
+        </div>
+        <div>
+          <div class="sec-head"><h3>محتاج تحسين في جوجل</h3>${fix.length ? '<a href="#/seo/need">افتح السيو</a>' : ''}</div>
+          <div class="list">${fix.slice(0, 5).map((x) => `<a class="item fix-item" href="${esc(x.href)}"><div class="grow"><div class="t">${esc(x.label)}</div></div><span class="why">${x.why}</span></a>`).join('')
+            || '<div class="all-good"><b>كله تمام</b>كل الصفحات عنوانها ووصفها في جوجل مظبوطين.</div>'}</div>
+        </div>
+      </div>`);
+    requestAnimationFrame(() => requestAnimationFrame(() => { const fg = qs('.ring .fg'); if (fg) fg.style.strokeDashoffset = fg.dataset.off; }));
   }
 
   function postRow(p) {
@@ -804,7 +854,7 @@
   function markHtml(cls) {
     const logo = document.body.dataset.logo || '';
     if (logo) return `<div class="${cls}" style="background-image:url('${esc(logo)}')" role="img" aria-label="${esc(S.site.shortName || S.site.name || '')}"></div>`;
-    return `<div class="${cls}">${esc((S.site.shortName || S.site.name || 'م').replace(/^(أ\.د\.|د\.)\s*/, '').charAt(0))}</div>`;
+    return `<div class="${cls} is-letter">${esc((S.site.shortName || S.site.name || 'م').replace(/^(أ\.د\.|د\.)\s*/, '').charAt(0))}</div>`;
   }
 
   function applyBrand() {

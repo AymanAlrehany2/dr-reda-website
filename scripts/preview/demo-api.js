@@ -2,13 +2,18 @@
    Everything is kept in this browser only; nothing reaches a real site. */
 (function () {
   'use strict';
-  const KEY = 'medvo-dashboard-demo-v2';
+  const KEY = 'medvo-dashboard-demo-v2' + (window.CMS_DEMO_KEY ? '-' + window.CMS_DEMO_KEY : '');
   const seed = window.CMS_SEED;
   let db;
   try { db = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { db = null; }
   if (!db || db.version !== 2) {
     db = { version: 2, session: null, users: [], posts: seed.posts.map((p) => Object.assign({ updated: new Date().toISOString() }, p)), pages: {}, settings: Object.assign({ googleVerification: '', gaId: '', metaPixelId: '' }, seed.settings || {}),
       content: {}, reviews: [], redirects: [], customPages: [], categories: seed.categories.map((c) => (typeof c === 'string' ? { name: c, slug: c, description: '' } : c)) };
+  }
+  // A preview page can open already signed in, so nobody has to type anything to look around.
+  if (window.CMS_DEMO_AUTOLOGIN && !db.users.length) {
+    db.users.push({ id: 'u1', name: String(window.CMS_DEMO_AUTOLOGIN), email: 'demo@example.com', role: 'owner' });
+    db.session = 'u1';
   }
   const FIELDS = window.CMS_FIELDS || {};
   const RESERVED = ['admin', 'dashboard', 'cms', 'uploads', 'images', 'blog', 'assets', '_astro', 'sitemap', 'robots'].concat(seed.pages.map((p) => p.path.split('/')[1]).filter(Boolean));

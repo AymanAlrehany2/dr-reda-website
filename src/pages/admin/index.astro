@@ -1,14 +1,13 @@
 ---
-// The site dashboard's page. Its colors, fonts and logo come from the doctor's
-// theme in src/content/settings/doctor.json, so every doctor's dashboard looks
-// like that doctor's own site.
+// The site dashboard's page. The layout is the same for every site; only the
+// identity changes: colors, fonts and logo come from the doctor's theme in
+// src/content/settings/doctor.json.
 import { theme, images, doctor } from '../../data/site';
 
 const logo = theme.logo || images.avatar;
 const vars = [
   `--brand:${theme.primary}`, `--brand-2:${theme.primary3}`, `--brand-3:${theme.primary2}`,
   `--accent:${theme.accent}`, `--accent-dark:${theme.accentDark}`, `--accent-soft:${theme.accentSoft}`,
-  `--bg:${theme.background}`, `--paper:${theme.paper}`, `--line:${theme.line}`, `--muted:${theme.muted}`, `--ink:${theme.primary}`,
   `--font:'${theme.fontBody}',system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif`,
   `--font-head:'${theme.fontHeading}','${theme.fontBody}',serif`,
 ].join(';');
