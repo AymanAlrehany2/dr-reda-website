@@ -1,7 +1,42 @@
 ErrorDocument 404 /404.html
 Options -Indexes
+
+# One address for Google: www and the temporary Hostinger address go to the main domain (filled in at build from the settings file)
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteCond %{HTTP_HOST} ^www\. [NC,OR]
+  RewriteCond %{HTTP_HOST} hostingersite\.com$ [NC]
+  RewriteRule ^ https://drredaelhememy.com%{REQUEST_URI} [L,R=301]
+
+  # The dashboard also opens from /dashboard
+  RewriteRule ^dashboard/?$ /admin/ [L,R=302]
+
+  # Pictures uploaded from the dashboard live in the private content folder
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteRule ^uploads/(.+)$ cms/media.php?f=$1 [L,QSA]
+
+  # Pages pass through the content filler so dashboard changes show at once.
+  # Pictures, styles, scripts and the dashboard itself are served as files.
+  RewriteCond %{REQUEST_URI} !^/(admin|_astro|images|uploads)/
+  RewriteCond %{REQUEST_URI} !^/cms/router\.php$
+  RewriteCond %{REQUEST_FILENAME} !-f [OR]
+  RewriteCond %{REQUEST_URI} \.html$ [OR]
+  RewriteCond %{REQUEST_URI} ^/sitemap-0\.xml$
+  RewriteRule ^ cms/router.php [L,QSA]
+</IfModule>
+
+DirectoryIndex index.html
+
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css text/plain application/javascript application/xml application/json image/svg+xml
+</IfModule>
+
 <IfModule mod_expires.c>
-ExpiresActive On
-ExpiresByType image/webp "access plus 1 year"
-ExpiresByType text/css "access plus 1 year"
+  ExpiresActive On
+  ExpiresByType image/webp "access plus 1 year"
+  ExpiresByType image/png "access plus 1 month"
+  ExpiresByType image/jpeg "access plus 1 month"
+  ExpiresByType text/css "access plus 1 year"
+  ExpiresByType application/javascript "access plus 1 year"
+  ExpiresByType text/html "access plus 0 seconds"
 </IfModule>
